@@ -1,7 +1,7 @@
 {
  "project": "MyChamaa",
  "launch": "2027-01-08",
- "updated": "2026-11-28T23:55:00+02:00",
+ "updated": "2026-11-29T00:05:00+02:00",
  "steps": [
   {
    "n": 1,
@@ -153,7 +153,7 @@
    "phase": "Build",
    "title": "Identity checks and bank accounts",
    "status": "progress",
-   "note": "Verify screen and secure server steps are built and tested. Switching on next."
+   "note": "Switched on in test mode. Final check with a real sign-up next."
   },
   {
    "n": 23,
@@ -237,6 +237,13 @@
   }
  ],
  "news": [
+  {
+   "id": "2026-11-29T00:05:00+02:00",
+   "at": "2026-11-29T00:05:00+02:00",
+   "by": "Mona",
+   "title": "Identity checks switched on",
+   "body": "The app and the verification partner are now connected in test mode, and their first secure test message went through."
+  },
   {
    "id": "2026-11-28T23:55:00+02:00",
    "at": "2026-11-28T23:55:00+02:00",
