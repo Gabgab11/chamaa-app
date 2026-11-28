@@ -1,7 +1,7 @@
 {
  "project": "MyChamaa",
  "launch": "2027-01-08",
- "updated": "2026-11-28T07:20:00+02:00",
+ "updated": "2026-11-28T22:25:00+02:00",
  "steps": [
   {
    "n": 1,
@@ -235,6 +235,13 @@
   }
  ],
  "news": [
+  {
+   "id": "2026-11-28T22:25:00+02:00",
+   "at": "2026-11-28T22:25:00+02:00",
+   "by": "Marfee",
+   "title": "Business email is live",
+   "body": "MyChamaa now has its own email: admin@, support@ and hello@mychamaa.com, with spam protection switched on."
+  },
   {
    "id": "2026-11-28T07:20:00+02:00",
    "at": "2026-11-28T07:20:00+02:00",
