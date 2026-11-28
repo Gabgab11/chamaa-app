@@ -9,6 +9,7 @@ import { fill } from '../../lib/i18n';
 import { BalanceCard } from './BalanceCard';
 import { useMoney } from './money';
 import { Notifications } from './Notifications';
+import { useKyc } from '../kyc/useKyc';
 
 const WEEK = 7 * 24 * 3600 * 1000;
 
@@ -20,6 +21,7 @@ export function Home() {
   const [curOpen, setCurOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const d = dashboard;
+  const kyc = useKyc();
 
   const { balance, weekIn } = useMemo(() => {
     if (!d) return { balance: 0, weekIn: 0 };
@@ -51,6 +53,14 @@ export function Home() {
 
       <BalanceCard balance={balance} weekIn={weekIn} chamaCount={d?.chamas.length ?? 0} onCurrency={() => setCurOpen(true)} />
       <p className="locnote">{fill(pickedCountry ? t.locPick : t.loc, { cur: c[3], country: c[1] })}</p>
+
+      {kyc.status && kyc.status !== 'verified' ? (
+        <button type="button" className="card kyc-banner" onClick={() => nav.go('verify')}>
+          <span className="kyc-ic sm"><Icon name={kyc.status === 'in_review' ? 'shield' : 'id'} size={20} /></span>
+          <span className="grow"><b>{kyc.status === 'in_review' ? t.kycReview : kyc.status === 'rejected' ? t.kycNo : t.kycT}</b><span className="muted small">{kyc.status === 'in_review' ? t.kycReviewS : t.kycBanner}</span></span>
+          <Icon name="chev" size={16} className="rot" />
+        </button>
+      ) : null}
 
       {!d || d.chamas.length === 0 ? (
         <section className="card">

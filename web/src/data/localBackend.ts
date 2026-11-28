@@ -99,6 +99,19 @@ export function createLocalBackend(welcomeText: (first: string) => string): Back
       return read<Dashboard>(dataKey(userId), emptyDashboard());
     },
 
+    async kycStatus() {
+      return 'none';
+    },
+
+    async startKyc() {
+      // Identity checks need the real server.
+      return { ok: false, error: 'not_ready' };
+    },
+
+    async setNewPassword() {
+      return { ok: false, error: 'not_ready' };
+    },
+
     async markNoticesRead(userId) {
       const d = read<Dashboard>(dataKey(userId), emptyDashboard());
       d.notices = d.notices.map((n) => ({ ...n, read: true }));

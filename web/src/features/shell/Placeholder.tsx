@@ -1,6 +1,7 @@
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
+import { useKyc } from '../kyc/useKyc';
 
 export function Placeholder({ title }: { title: string }) {
   const { t } = useApp();
@@ -15,7 +16,9 @@ export function Placeholder({ title }: { title: string }) {
 export function MeScreen() {
   const { t, user, backend, setUser, toggleTheme, theme } = useApp();
   const nav = useNav();
+  const kyc = useKyc();
   if (!user) return null;
+  const kycLabel = { none: t.kycNone, pending: t.kycPending, in_review: t.kycReview, verified: t.kycOk, rejected: t.kycNo };
   return (
     <main className="screen has-nav">
       <TopBar back={false} title={<h1 className="topbar-h">{t.nav[3]}</h1>} />
@@ -25,6 +28,7 @@ export function MeScreen() {
         <div className="muted small">{user.phone} · {user.city}</div>
       </section>
       <section className="card list">
+        <button type="button" className="lrow" onClick={() => nav.go('verify')}>{t.kycNav}<span className={`muted small kyc-tag ${kyc.status ?? ''}`}>{kyc.status ? kycLabel[kyc.status] : '…'}</span></button>
         <button type="button" className="lrow" onClick={toggleTheme}>{theme === 'dark' ? t.light : t.dark}</button>
         <button type="button" className="lrow danger" onClick={async () => { await backend.logOut(); setUser(null); nav.reset('welcome'); }}>{t.logout}</button>
       </section>

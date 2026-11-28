@@ -1,10 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { createLocalBackend } from '../data/localBackend';
 import type { Backend } from '../data/backend';
 import type { Dashboard, Profile } from '../data/types';
 import { country } from '../lib/countries';
 import { initialCountry, refreshCountry } from '../lib/geo';
-import { fill, strings, type Lang, type Strings } from '../lib/i18n';
+import { strings, type Lang, type Strings } from '../lib/i18n';
 import { readString, writeString } from '../lib/storage';
 
 type Theme = 'light' | 'dark';
@@ -37,7 +36,7 @@ function systemTheme(): Theme {
   return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-export function AppProvider({ initialUser, children }: { initialUser: Profile | null; children: ReactNode }) {
+export function AppProvider({ backend, initialUser, initialToast = '', children }: { backend: Backend; initialUser: Profile | null; initialToast?: string; children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => (readString('chamaa-lang') === 'sw' ? 'sw' : 'en'));
   const t = useMemo(() => strings(lang), [lang]);
   const [theme, setTheme] = useState<Theme>(() => {
@@ -48,10 +47,8 @@ export function AppProvider({ initialUser, children }: { initialUser: Profile | 
   const [picked, setPicked] = useState<string | null>(() => readString('chamaa-cc'));
   const [user, setUser] = useState<Profile | null>(initialUser);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
-  const [toastMsg, setToastMsg] = useState('');
+  const [toastMsg, setToastMsg] = useState(initialToast);
   const [hideBalance, setHide] = useState(() => readString('chamaa-hide') === '1');
-
-  const backend = useMemo(() => createLocalBackend((n) => fill(strings('en').welcomeN, { n })), []);
 
   useEffect(() => {
     const ac = new AbortController();

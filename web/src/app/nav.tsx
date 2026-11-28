@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-export type Route = 'welcome' | 'signup' | 'login' | 'forgot' | 'home' | 'chamas' | 'goals' | 'me' | 'pay' | 'invite' | 'stmt';
+export type Route = 'welcome' | 'signup' | 'login' | 'forgot' | 'newpw' | 'home' | 'chamas' | 'goals' | 'me' | 'pay' | 'invite' | 'stmt' | 'verify';
 
 const ROOTS: Route[] = ['welcome', 'home', 'chamas', 'me'];
-const SIGNED_IN: Route[] = ['home', 'chamas', 'goals', 'me', 'pay', 'invite', 'stmt'];
+const SIGNED_IN: Route[] = ['home', 'chamas', 'goals', 'me', 'pay', 'invite', 'stmt', 'verify', 'newpw'];
 
 interface Nav {
   route: Route;

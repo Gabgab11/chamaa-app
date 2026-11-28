@@ -1,0 +1,259 @@
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, appOrigin } from '../config';
+import { read, remove, write } from '../lib/storage';
+import type { Backend, Result } from './backend';
+import type { AuthError, Dashboard, KycStatus, Notice, Profile, SignUpInput } from './types';
+
+// Talks to Supabase Auth and the database over HTTPS with the publishable key.
+// Every read goes through row-level security, so a member only ever gets their own rows.
+
+interface Session {
+  access_token: string;
+  refresh_token: string;
+  expires_at: number; // seconds
+  user: { id: string; email: string };
+}
+
+const KEY = 'mc-auth';
+const TIMEOUT = 15_000;
+
+type Json = Record<string, unknown>;
+
+async function call(path: string, init: RequestInit & { token?: string } = {}): Promise<{ status: number; body: Json | Json[] | null }> {
+  const headers: Record<string, string> = { apikey: SUPABASE_PUBLISHABLE_KEY, 'content-type': 'application/json', ...(init.headers as Record<string, string>) };
+  if (init.token) headers.authorization = `Bearer ${init.token}`;
+  const ac = new AbortController();
+  const id = setTimeout(() => ac.abort(), TIMEOUT);
+  try {
+    const res = await fetch(SUPABASE_URL + path, { ...init, headers, signal: ac.signal });
+    const text = await res.text();
+    let body: Json | Json[] | null = null;
+    try { body = text ? JSON.parse(text) : null; } catch { body = null; }
+    return { status: res.status, body };
+  } finally {
+    clearTimeout(id);
+  }
+}
+
+function errorOf(status: number, body: unknown): AuthError {
+  const b = (body || {}) as Json;
+  const code = String(b.error_code || b.code || b.error || '');
+  const msg = String(b.msg || b.message || b.error_description || '').toLowerCase();
+  if (status === 429 || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') return 'rate_limited';
+  if (code === 'email_not_confirmed' || msg.includes('not confirmed')) return 'email_not_verified';
+  if (code === 'invalid_credentials' || code === 'invalid_grant' || msg.includes('invalid login')) return 'invalid_credentials';
+  if (code === 'user_already_exists' || code === 'email_exists') return 'email_exists';
+  if (code === 'weak_password') return 'weak_password';
+  return 'unknown';
+}
+
+function saveSession(b: Json): Session | null {
+  const user = (b.user || {}) as Json;
+  if (typeof b.access_token !== 'string' || typeof b.refresh_token !== 'string' || typeof user.id !== 'string') return null;
+  const s: Session = {
+    access_token: b.access_token,
+    refresh_token: b.refresh_token,
+    expires_at: Number(b.expires_at) || Math.floor(Date.now() / 1000) + (Number(b.expires_in) || 3600),
+    user: { id: user.id, email: String(user.email || '') },
+  };
+  write(KEY, s);
+  return s;
+}
+
+let refreshing: Promise<Session | null> | null = null;
+
+/** A valid session, refreshed when it is about to expire. */
+async function session(): Promise<Session | null> {
+  const s = read<Session | null>(KEY, null);
+  if (!s) return null;
+  if (s.expires_at - 60 > Date.now() / 1000) return s;
+  refreshing ??= (async () => {
+    try {
+      const r = await call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }) });
+      if (r.status === 200 && r.body) return saveSession(r.body as Json);
+      if (r.status >= 400 && r.status < 500) remove(KEY); // refresh token revoked or used
+      return null;
+    } catch {
+      return null; // offline: keep the session, try again later
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+export type AuthRedirect = 'signup' | 'recovery' | 'error' | null;
+
+/**
+ * Email links come back as #access_token=...&type=signup|recovery. Store the session and clean the address bar.
+ * Called once on start-up, before anything else reads the session.
+ */
+export async function takeAuthRedirect(): Promise<AuthRedirect> {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const clean = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch { /* ignore */ } };
+  if (h.get('error') || h.get('error_description')) { clean(); return 'error'; }
+  const token = h.get('access_token');
+  const refresh = h.get('refresh_token');
+  if (!token || !refresh) return null;
+  clean();
+  try {
+    const u = await call('/auth/v1/user', { token });
+    if (u.status !== 200 || !u.body) return 'error';
+    saveSession({ access_token: token, refresh_token: refresh, expires_at: h.get('expires_at'), expires_in: h.get('expires_in'), user: u.body });
+  } catch {
+    return 'error';
+  }
+  return h.get('type') === 'recovery' ? 'recovery' : 'signup';
+}
+
+const ok = <T>(value: T): Result<T> => ({ ok: true, value });
+const fail = <T>(error: AuthError): Result<T> => ({ ok: false, error });
+const redirect = () => `redirect_to=${encodeURIComponent(appOrigin() + '/')}`;
+const KINDS = new Set(['pay', 'remind', 'payout', 'join', 'goal', 'swap', 'late']);
+
+export function createSupabaseBackend(): Backend {
+  return {
+    mode: 'supabase',
+
+    async currentUser() {
+      const s = await session();
+      if (!s) return null;
+      try {
+        const r = await call(`/rest/v1/profiles?id=eq.${s.user.id}&select=id,first_name,last_name,phone,city,country,created_at`, { token: s.access_token });
+        const p = Array.isArray(r.body) ? r.body[0] : null;
+        if (r.status === 401) { remove(KEY); return null; }
+        if (!p) return null;
+        return {
+          id: String(p.id), firstName: String(p.first_name), lastName: String(p.last_name), email: s.user.email,
+          phone: String(p.phone), city: String(p.city), country: String(p.country), createdAt: Date.parse(String(p.created_at)) || Date.now(),
+        } satisfies Profile;
+      } catch {
+        return null;
+      }
+    },
+
+    async signUp(input: SignUpInput) {
+      const email = input.email.trim().toLowerCase();
+      try {
+        const r = await call(`/auth/v1/signup?${redirect()}`, {
+          method: 'POST',
+          body: JSON.stringify({
+            email, password: input.password,
+            data: { first_name: input.firstName.trim(), last_name: input.lastName.trim(), phone: input.phone, city: input.city.trim(), country: input.country },
+          }),
+        });
+        // Supabase answers the same way for new and existing emails, so addresses can't be probed.
+        if (r.status >= 200 && r.status < 300) return ok({ email });
+        return fail(errorOf(r.status, r.body));
+      } catch {
+        return fail('network');
+      }
+    },
+
+    async resendVerification(email) {
+      try {
+        const r = await call(`/auth/v1/resend?${redirect()}`, { method: 'POST', body: JSON.stringify({ type: 'signup', email: email.trim().toLowerCase() }) });
+        return r.status < 300 ? ok(null) : fail(errorOf(r.status, r.body));
+      } catch {
+        return fail('network');
+      }
+    },
+
+    async logIn(emailRaw, password) {
+      try {
+        const r = await call('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: emailRaw.trim().toLowerCase(), password }) });
+        if (r.status !== 200 || !r.body) return fail(errorOf(r.status, r.body));
+        if (!saveSession(r.body as Json)) return fail('unknown');
+        const me = await this.currentUser();
+        return me ? ok(me) : fail('unknown');
+      } catch {
+        return fail('network');
+      }
+    },
+
+    async requestPasswordReset(email) {
+      try {
+        const r = await call(`/auth/v1/recover?${redirect()}`, { method: 'POST', body: JSON.stringify({ email: email.trim().toLowerCase() }) });
+        return r.status === 429 ? fail('rate_limited') : ok(null); // same answer whether or not the account exists
+      } catch {
+        return fail('network');
+      }
+    },
+
+    async logOut() {
+      const s = read<Session | null>(KEY, null);
+      remove(KEY);
+      if (s) await call('/auth/v1/logout?scope=local', { method: 'POST', token: s.access_token }).catch(() => undefined);
+    },
+
+    async dashboard(userId) {
+      const empty: Dashboard = { chamas: [], goals: [], notices: [], payments: [], payouts: [] };
+      const s = await session();
+      if (!s || s.user.id !== userId) return empty;
+      try {
+        const r = await call('/rest/v1/notices?select=id,kind,body,read_at,created_at&order=created_at.desc&limit=50', { token: s.access_token });
+        const rows = Array.isArray(r.body) ? r.body : [];
+        empty.notices = rows.map((n): Notice => ({
+          id: String(n.id),
+          kind: (KINDS.has(String(n.kind)) ? n.kind : 'remind') as Notice['kind'],
+          text: String(n.body),
+          at: Date.parse(String(n.created_at)) || Date.now(),
+          read: !!n.read_at,
+        }));
+      } catch { /* offline: show what we have */ }
+      return empty;
+    },
+
+    async markNoticesRead(userId) {
+      const s = await session();
+      if (!s || s.user.id !== userId) return;
+      await call(`/rest/v1/notices?user_id=eq.${userId}&read_at=is.null`, {
+        method: 'PATCH', token: s.access_token, headers: { prefer: 'return=minimal' }, body: JSON.stringify({ read_at: new Date().toISOString() }),
+      }).catch(() => undefined);
+    },
+
+    async kycStatus(): Promise<KycStatus> {
+      const s = await session();
+      if (!s) return 'none';
+      try {
+        const r = await fetch('/api/kyc/status', { headers: { authorization: `Bearer ${s.access_token}` } });
+        const b = (await r.json().catch(() => ({}))) as Json;
+        const st = String(b.status || '');
+        if (['none', 'pending', 'in_review', 'verified', 'rejected'].includes(st)) return st as KycStatus;
+      } catch { /* fall through to the stored row */ }
+      try {
+        const r = await call(`/rest/v1/kyc_records?user_id=eq.${s.user.id}&select=status`, { token: s.access_token });
+        const row = Array.isArray(r.body) ? r.body[0] : null;
+        return (row ? String(row.status) : 'none') as KycStatus;
+      } catch {
+        return 'none';
+      }
+    },
+
+    async startKyc() {
+      const s = await session();
+      if (!s) return fail('not_signed_in');
+      try {
+        const r = await fetch('/api/kyc/start', { method: 'POST', headers: { authorization: `Bearer ${s.access_token}` } });
+        const b = (await r.json().catch(() => ({}))) as Json;
+        if (r.status === 503) return fail('not_ready');
+        if (r.status === 429) return fail('rate_limited');
+        if (!r.ok) return fail('unknown');
+        const url = typeof b.url === 'string' && /^https:\/\/[a-z0-9.-]+\.didit\.me\//.test(b.url) ? b.url : undefined;
+        return ok({ status: String(b.status || 'pending') as KycStatus, url });
+      } catch {
+        return fail('network');
+      }
+    },
+
+    async setNewPassword(password) {
+      const s = await session();
+      if (!s) return fail('not_signed_in');
+      try {
+        const r = await call('/auth/v1/user', { method: 'PUT', token: s.access_token, body: JSON.stringify({ password }) });
+        return r.status === 200 ? ok(null) : fail(errorOf(r.status, r.body));
+      } catch {
+        return fail('network');
+      }
+    },
+  };
+}

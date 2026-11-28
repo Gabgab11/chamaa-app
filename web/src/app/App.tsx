@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { Forgot } from '../features/auth/Forgot';
+import { NewPassword } from '../features/auth/NewPassword';
+import { Verify } from '../features/kyc/Verify';
+import { useKyc } from '../features/kyc/useKyc';
 import { LogIn } from '../features/auth/LogIn';
 import { SignUp } from '../features/auth/SignUp';
 import { Welcome } from '../features/auth/Welcome';
@@ -39,7 +42,9 @@ export function App() {
     case 'me': screen = <MeScreen />; break;
     case 'chamas': screen = <Placeholder title={t.nav[1]} />; break;
     case 'goals': screen = <Placeholder title={t.nav[2]} />; break;
-    case 'pay': screen = <Placeholder title={t.qa[0]} />; break;
+    case 'pay': screen = <MoneyGate title={t.qa[0]} />; break;
+    case 'verify': screen = <Verify />; break;
+    case 'newpw': screen = <NewPassword />; break;
     case 'invite': screen = <Placeholder title={t.qa[2]} />; break;
     case 'stmt': screen = <Placeholder title={t.qa[3]} />; break;
   }
@@ -52,4 +57,11 @@ export function App() {
       {intro ? <Splash onDone={() => { try { sessionStorage.setItem('chamaa-intro', '1'); } catch { /* ignore */ } setIntro(false); }} /> : null}
     </div>
   );
+}
+
+/** Paying in needs a verified identity; until then the member is sent to the identity check. */
+function MoneyGate({ title }: { title: string }) {
+  const { status } = useKyc();
+  if (status === null) return <main className="screen" aria-busy="true" />;
+  return status === 'verified' ? <Placeholder title={title} /> : <Verify />;
 }

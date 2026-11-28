@@ -1,4 +1,4 @@
-import type { AuthError, Dashboard, Profile, SignUpInput } from './types';
+import type { AuthError, Dashboard, KycStatus, Profile, SignUpInput } from './types';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: AuthError };
 
@@ -16,4 +16,10 @@ export interface Backend {
   logOut(): Promise<void>;
   dashboard(userId: string): Promise<Dashboard>;
   markNoticesRead(userId: string): Promise<void>;
+  /** Signed-in member's identity check state. */
+  kycStatus(): Promise<KycStatus>;
+  /** Ask the server for a verification link (or the current state if no link is needed). */
+  startKyc(): Promise<Result<{ status: KycStatus; url?: string }>>;
+  /** After a password-reset link: set the new password. */
+  setNewPassword(password: string): Promise<Result<null>>;
 }
