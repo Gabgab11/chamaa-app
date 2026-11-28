@@ -1,7 +1,7 @@
 {
  "project": "MyChamaa",
  "launch": "2027-01-08",
- "updated": "2026-11-28T22:25:00+02:00",
+ "updated": "2026-11-28T23:20:00+02:00",
  "steps": [
   {
    "n": 1,
@@ -102,8 +102,8 @@
    "n": 14,
    "phase": "Build",
    "title": "Database and security rules",
-   "status": "progress",
-   "note": "Written and tested. Being switched on next."
+   "status": "done",
+   "date": "2026-11-28"
   },
   {
    "n": 15,
@@ -151,7 +151,8 @@
    "n": 22,
    "phase": "Build",
    "title": "Identity checks and bank accounts",
-   "status": "next"
+   "status": "progress",
+   "note": "Identity checks are set up in test mode. Next: the verify screen in the app."
   },
   {
    "n": 23,
@@ -235,6 +236,13 @@
   }
  ],
  "news": [
+  {
+   "id": "2026-11-28T23:20:00+02:00",
+   "at": "2026-11-28T23:20:00+02:00",
+   "by": "Gabby",
+   "title": "Secure database is live",
+   "body": "Accounts, chamas and money records now have their own protected database, with 96 safety checks passing. Identity checks are set up in test mode."
+  },
   {
    "id": "2026-11-28T22:25:00+02:00",
    "at": "2026-11-28T22:25:00+02:00",
