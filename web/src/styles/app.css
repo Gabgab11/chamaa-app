@@ -198,3 +198,8 @@ h1, h2, p { margin: 0; }
 .lrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .kyc-tag.verified { color: var(--ok); font-weight: 700; }
 .kyc-tag.rejected { color: var(--late); }
+
+.np-for{margin:-6px 0 16px;font-size:14px;color:var(--muted);word-break:break-all}
+.np-for b{color:var(--text)}
+.captcha:empty{display:none}
+.captcha{display:flex;justify-content:center;margin:4px 0 12px}

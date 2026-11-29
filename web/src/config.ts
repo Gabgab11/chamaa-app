@@ -8,3 +8,6 @@ export function appOrigin(): string {
   const o = typeof location !== 'undefined' ? location.origin : '';
   return /^https:\/\/(app\.mychamaa\.com|chamaa-web\.pages\.dev)$/.test(o) ? o : 'https://app.mychamaa.com';
 }
+
+/** Cloudflare Turnstile site key (public by design). Empty = bot check off. */
+export const TURNSTILE_SITE_KEY = '';

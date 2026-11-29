@@ -46,8 +46,8 @@ const en = {
   kycNotReady: 'Identity checks are being switched on. Please try again soon.', kycErr: "Couldn't start the check. Please try again.",
   kycTest: 'Test mode: no real ID is needed and nothing is charged.',
   npT: 'Choose a new password', npS: 'Enter a new password for your account.', npBtn: 'Save password', npDone: 'Password updated.',
-  linkBad: 'That link has expired or was already used. Please request a new one.', emailOk: 'Email confirmed. Welcome!',
-  eRate: 'Too many tries. Please wait a minute and try again.', eNet: 'No connection. Check your internet and try again.',
+  linkBad: 'That link has expired or was already used. Please request a new one.', emailOk: 'Email confirmed. Welcome!', emailOkLogin: 'Email confirmed. Log in to continue.', npFor: 'For the account', npNotMe: 'Not your account? Cancel',
+  eRate: 'Too many tries. Please wait a minute and try again.', eCaptcha: 'We couldn\'t confirm you\'re a person. Please try again.', eNet: 'No connection. Check your internet and try again.',
 };
 
 export type Strings = typeof en;

@@ -1,3 +1,4 @@
+import { withCaptcha } from '../lib/captcha';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, appOrigin } from '../config';
 import { read, remove, write } from '../lib/storage';
 import type { Backend, Result } from './backend';
@@ -43,6 +44,7 @@ function errorOf(status: number, body: unknown): AuthError {
   if (code === 'invalid_credentials' || code === 'invalid_grant' || msg.includes('invalid login')) return 'invalid_credentials';
   if (code === 'user_already_exists' || code === 'email_exists') return 'email_exists';
   if (code === 'weak_password') return 'weak_password';
+  if (code === 'captcha_failed' || msg.includes('captcha')) return 'captcha';
   return 'unknown';
 }
 
@@ -81,11 +83,13 @@ async function session(): Promise<Session | null> {
   return refreshing;
 }
 
-export type AuthRedirect = 'signup' | 'recovery' | 'error' | null;
+export type AuthRedirect = 'confirmed' | 'recovery' | 'error' | null;
 
 /**
- * Email links come back as #access_token=...&type=signup|recovery. Store the session and clean the address bar.
- * Called once on start-up, before anything else reads the session.
+ * Reads an email link (confirm sign-up, confirm new email, reset password) from the address bar.
+ * Security: a link only ever signs someone in for a password reset, and only after the account is
+ * shown to them (see NewPassword). Confirmation links never sign in: that stops someone mailing a
+ * victim a link into the attacker's own account. The confirmation's own session is thrown away.
  */
 export async function takeAuthRedirect(): Promise<AuthRedirect> {
   const h = new URLSearchParams(location.hash.slice(1));
@@ -93,8 +97,16 @@ export async function takeAuthRedirect(): Promise<AuthRedirect> {
   if (h.get('error') || h.get('error_description')) { clean(); return 'error'; }
   const token = h.get('access_token');
   const refresh = h.get('refresh_token');
-  if (!token || !refresh) return null;
+  const type = h.get('type');
+  if (!token && !refresh && !type) return null;
   clean();
+  if (!token || !refresh || !/^[A-Za-z0-9._-]{20,4096}$/.test(token) || !/^[A-Za-z0-9_-]{6,512}$/.test(refresh)) return 'error';
+  if (type === 'signup' || type === 'email_change' || type === 'invite') {
+    // The email is confirmed by the time we get here; end the link's session instead of keeping it.
+    try { await call('/auth/v1/logout?scope=local', { method: 'POST', token }); } catch { /* ignore */ }
+    return 'confirmed';
+  }
+  if (type !== 'recovery') return 'error';
   try {
     const u = await call('/auth/v1/user', { token });
     if (u.status !== 200 || !u.body) return 'error';
@@ -102,7 +114,7 @@ export async function takeAuthRedirect(): Promise<AuthRedirect> {
   } catch {
     return 'error';
   }
-  return h.get('type') === 'recovery' ? 'recovery' : 'signup';
+  return 'recovery';
 }
 
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -136,7 +148,7 @@ export function createSupabaseBackend(): Backend {
       try {
         const r = await call(`/auth/v1/signup?${redirect()}`, {
           method: 'POST',
-          body: JSON.stringify({
+          body: await withCaptcha({
             email, password: input.password,
             data: { first_name: input.firstName.trim(), last_name: input.lastName.trim(), phone: input.phone, city: input.city.trim(), country: input.country },
           }),
@@ -151,7 +163,7 @@ export function createSupabaseBackend(): Backend {
 
     async resendVerification(email) {
       try {
-        const r = await call(`/auth/v1/resend?${redirect()}`, { method: 'POST', body: JSON.stringify({ type: 'signup', email: email.trim().toLowerCase() }) });
+        const r = await call(`/auth/v1/resend?${redirect()}`, { method: 'POST', body: await withCaptcha({ type: 'signup', email: email.trim().toLowerCase() }) });
         return r.status < 300 ? ok(null) : fail(errorOf(r.status, r.body));
       } catch {
         return fail('network');
@@ -160,7 +172,7 @@ export function createSupabaseBackend(): Backend {
 
     async logIn(emailRaw, password) {
       try {
-        const r = await call('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: emailRaw.trim().toLowerCase(), password }) });
+        const r = await call('/auth/v1/token?grant_type=password', { method: 'POST', body: await withCaptcha({ email: emailRaw.trim().toLowerCase(), password }) });
         if (r.status !== 200 || !r.body) return fail(errorOf(r.status, r.body));
         if (!saveSession(r.body as Json)) return fail('unknown');
         const me = await this.currentUser();
@@ -172,7 +184,7 @@ export function createSupabaseBackend(): Backend {
 
     async requestPasswordReset(email) {
       try {
-        const r = await call(`/auth/v1/recover?${redirect()}`, { method: 'POST', body: JSON.stringify({ email: email.trim().toLowerCase() }) });
+        const r = await call(`/auth/v1/recover?${redirect()}`, { method: 'POST', body: await withCaptcha({ email: email.trim().toLowerCase() }) });
         return r.status === 429 ? fail('rate_limited') : ok(null); // same answer whether or not the account exists
       } catch {
         return fail('network');

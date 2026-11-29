@@ -1,0 +1,10 @@
+# Source and tooling folders are kept in the repo but never served by the website.
+/supabase/*      /  302
+/web/*           /  302
+/functions-lib/* /  302
+/functions/*     /  302
+/.github/*       /  302
+/README.md       /  302
+/BUILD_LOG.md    /  302
+/_headers        /  302
+/_redirects      /  302

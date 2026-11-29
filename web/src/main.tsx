@@ -24,7 +24,7 @@ async function start() {
     ? link === 'recovery' ? 'newpw' : fromKyc ? 'verify' : 'home'
     : hash === 'signup' || hash === 'login' ? hash : link ? 'login' : 'welcome';
   const t = strings(readString('chamaa-lang') === 'sw' ? 'sw' : 'en');
-  const toast = link === 'error' ? t.linkBad : link === 'signup' && user ? t.emailOk : '';
+  const toast = link === 'error' ? t.linkBad : link === 'confirmed' ? (user ? t.emailOk : t.emailOkLogin) : '';
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <AppProvider backend={backend} initialUser={user} initialToast={toast}>

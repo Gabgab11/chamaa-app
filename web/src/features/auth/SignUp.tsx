@@ -8,6 +8,7 @@ import { TopBar } from '../../components/TopBar';
 import { country } from '../../lib/countries';
 import { emailOk, nameOk, passwordOk, phoneDigits, phoneOk } from '../../lib/validate';
 import { VerifyModal } from './VerifyModal';
+import { Captcha } from '../../lib/captcha';
 
 export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (email: string) => void }) {
   const { t, backend, displayCountry } = useApp();
@@ -41,7 +42,7 @@ export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (e
       city: f.city, country: cc, password: f.pw, inviteCode: f.invite.trim() || undefined,
     });
     setBusy(false);
-    if (!r.ok) return setErr(r.error === 'email_exists' ? t.eExists : t.eCreds);
+    if (!r.ok) return setErr(r.error === 'email_exists' ? t.eExists : r.error === 'captcha' ? t.eCaptcha : r.error === 'rate_limited' ? t.eRate : r.error === 'weak_password' ? t.ePw : r.error === 'network' ? t.eNet : t.eCreds);
     setSentTo(r.value.email);
   }
 
@@ -67,6 +68,7 @@ export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (e
           <input type="checkbox" name="terms" checked={f.terms} onChange={set('terms')} />
           <span>{t.terms}</span>
         </label>
+        <Captcha action="signup" />
         <FormError msg={err} />
         <button type="submit" className="btn btn-pri" disabled={busy}>{t.create}</button>
       </form>
