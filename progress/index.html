@@ -148,6 +148,8 @@ async function load() {
     const p = await r.json();
     if (p.updated === lastStamp) return;
     lastStamp = p.updated;
+    // Backup for the automatic phone ping: sends only if this update hasn't been pinged yet.
+    fetch('/api/push/auto', { method: 'POST' }).catch(() => {});
     const done = p.steps.filter((s) => s.status === 'done').length, all = p.steps.length;
     $('pct').textContent = Math.round((done / all) * 100) + '% complete';
     $('bar').style.width = (done / all) * 100 + '%';

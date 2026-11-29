@@ -1,5 +1,5 @@
 // Shared helpers for the progress-portal push notifications.
-export interface Env { VAPID_PRIVATE_JWK?: string; VAPID_SUBJECT?: string; PUSH_SUBS?: KV }
+export interface Env { VAPID_PRIVATE_JWK?: string; VAPID_SUBJECT?: string; PUSH_SUBS?: KV; ASSETS?: { fetch(req: Request): Promise<Response> } }
 export interface KV {
   get(key: string): Promise<string | null>;
   put(key: string, value: string): Promise<void>;
@@ -86,4 +86,39 @@ export async function verifyTeamToken(token: string, env: Env): Promise<boolean>
 export async function subKey(endpoint: string): Promise<string> {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint));
   return 'sub:' + b64u(h);
+}
+
+export interface Broadcast { sent: number; removed: number; failed: number; results: { host: string; status: number; reason: string }[] }
+
+// Notifies every phone that turned on updates. Forgets phones that unsubscribed.
+export async function broadcast(env: Env & { PUSH_SUBS: KV }): Promise<Broadcast> {
+  const out: Broadcast = { sent: 0, removed: 0, failed: 0, results: [] };
+  let cursor: string | undefined;
+  do {
+    const page = await env.PUSH_SUBS.list({ prefix: 'sub:', cursor });
+    for (const k of page.keys) {
+      const raw = await env.PUSH_SUBS.get(k.name);
+      if (!raw) continue;
+      const { endpoint } = JSON.parse(raw) as { endpoint: string };
+      try {
+        const { status: st, reason } = await sendPushDetailed(endpoint, env);
+        out.results.push({ host: new URL(endpoint).hostname, status: st, reason });
+        if (st === 404 || st === 410 || (st === 400 && /BadWebPushToken|BadDeviceToken/.test(reason))) { await env.PUSH_SUBS.delete(k.name); out.removed++; }
+        else if (st >= 200 && st < 300) out.sent++;
+        else out.failed++;
+      } catch { out.failed++; }
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return out;
+}
+
+export const LAST_PINGED_KEY = 'meta:last-pinged-news';
+
+// Decides whether the newest portal update still needs a ping.
+// First ever run only remembers the current update (no surprise ping for old news).
+export function autoDecision(newestId: string | null, lastPinged: string | null): 'none' | 'seed' | 'already' | 'send' {
+  if (!newestId) return 'none';
+  if (lastPinged === null) return 'seed';
+  return newestId === lastPinged ? 'already' : 'send';
 }

@@ -1,0 +1,27 @@
+name: Portal update ping
+
+on:
+  push:
+    branches: [main]
+    paths: ['progress/progress.json']
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the new update to go live, then ping phones
+        run: |
+          want=$(jq -r '.news[0].id' progress/progress.json)
+          echo "Waiting for update $want"
+          for i in $(seq 1 40); do
+            live=$(curl -fsS "https://mychamaa.com/progress/progress.json?x=$(date +%s%N)" | jq -r '.news[0].id' || true)
+            if [ "$live" = "$want" ]; then
+              curl -fsS -X POST https://mychamaa.com/api/push/auto; echo
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "Update did not go live in time"; exit 1
