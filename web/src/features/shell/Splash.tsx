@@ -5,7 +5,7 @@ import { Wordmark } from '../../components/Wordmark';
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPIRAL = 'M124 140 A7 7 0 0 1 138 140 A14 14 0 0 1 110 140 A21 21 0 0 1 152 140 A28 28 0 0 1 96 140 A35 35 0 0 1 166 140';
 
-/** Opening intro: a coin circles the name, drops into the piggy bank and the piggy shakes. Tap to skip. */
+/** Opening intro: a coin circles the name, drops into the spiral box and the box bounces. Tap to skip. */
 export function Splash({ onDone }: { onDone: () => void }) {
   const { t } = useApp();
   const root = useRef<HTMLDivElement>(null);
@@ -37,9 +37,9 @@ export function Splash({ onDone }: { onDone: () => void }) {
     } else {
       const R = sp.getBoundingClientRect(), wr = w.getBoundingClientRect(), pr = p.getBoundingClientRect();
       const cx = wr.left - R.left + wr.width / 2, cy = wr.top - R.top + wr.height / 2, rx = wr.width / 2 + 26, ry = wr.height / 2 + 18;
-      const s = 1 / 0.4; // pig rests at scale .4; work out its full-size box
+      const s = 1 / 0.4; // the box rests at scale .4; work out its full-size box
       const pw = pr.width * s, ph = pr.height * s, pl = pr.left - R.left + pr.width / 2 - pw / 2, pt = pr.top - R.top + pr.height / 2 - ph / 2;
-      const slotX = pl + (122 / 256) * pw, slotY = pt + (75 / 256) * ph;
+      const slotX = pl + 0.5 * pw, slotY = pt + 0.5 * ph; // the centre of the spiral
 
       anims.push(w.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease-out', fill: 'forwards' }));
 
@@ -78,7 +78,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
         anims.push(fly);
         return fly.finished.then(() => {
           if (done) return;
-          // the piggy shakes as the coin lands
+          // the box bounces as the coin lands in the spiral
           anims.push(p.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06,.92) translateY(4px)' }, { transform: 'scale(.98,1.04) translateY(-6px)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' }));
           if (spiral.current) anims.push(spiral.current.animate([{ strokeWidth: 9 }, { strokeWidth: 13 }, { strokeWidth: 9 }], { duration: 480 }));
           anims.push(tg.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 150, fill: 'forwards' }));
@@ -99,14 +99,11 @@ export function Splash({ onDone }: { onDone: () => void }) {
   return (
     <div className="splash" ref={root} role="img" aria-label="MyChamaa">
       <div className="sp-stack">
-        <svg ref={pig} className="sp-pig" viewBox="0 0 256 256" aria-hidden="true">
-          <ellipse fill="var(--pig)" cx="124" cy="136" rx="92" ry="74" />
-          <path fill="var(--pig)" d="M164 74 L190 44 L196 92 Z" />
-          <rect fill="var(--pig)" x="200" y="114" width="34" height="42" rx="12" />
-          <rect fill="var(--pig)" x="66" y="186" width="28" height="44" rx="8" />
-          <rect fill="var(--pig)" x="148" y="186" width="28" height="44" rx="8" />
-          <rect fill="var(--bg)" x="100" y="70" width="44" height="10" rx="5" />
-          <path ref={spiral} d={SPIRAL} fill="none" stroke="var(--lime)" strokeWidth="9" strokeLinecap="round" />
+        <svg ref={pig} className="sp-pig" viewBox="-3 -3 262 262" aria-hidden="true">
+          <rect width="256" height="256" rx="58" fill="#0B1B3F" stroke="var(--mark-edge, transparent)" strokeWidth="6" />
+          <g transform="translate(-120.90 -131.35) scale(1.9)">
+            <path ref={spiral} d={SPIRAL} fill="none" stroke="var(--lime)" strokeWidth="9" strokeLinecap="round" />
+          </g>
         </svg>
         <div ref={word} className="sp-word"><Wordmark /></div>
         <div ref={tag} className="sp-tag">{t.tag.replace('\n', ' ')}</div>

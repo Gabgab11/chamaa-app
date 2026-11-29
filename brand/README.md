@@ -1,11 +1,13 @@
 # MyChamaa brand files
 
-- **`mychamaa-lockup` / `-reversed`: the main logo (chosen 27 Nov).** The wordmark with the lime "my" tag and a small piggy sitting on the "m". Used on the welcome screen and the website header and footer.
-- `mychamaa-logo-primary`: piggy bank + wordmark, for light backgrounds
-- `mychamaa-logo-reversed`: the same on midnight navy
-- `mychamaa-logo-stacked` / `-reversed`: piggy above the wordmark (app stores, social, splash)
-- `mychamaa-wordmark` / `-reversed`: wordmark only
+Logo chosen 29 Nov 2026: **the lime spiral in a navy box**, flat, with the name under it. It replaces the piggy-bank logo everywhere.
 
-Wordmark: "chamaa" in Inter Display ExtraBold (outlined in the SVGs, so no font is needed) with a lime "my" tag tilted -8° above the "c".
+- **`mychamaa-logo` / `-reversed`: the main logo.** Spiral box with "my chamaa" under it. Use on light backgrounds (navy name) or dark ones (white name).
+- `mychamaa-logo-horizontal` / `-reversed`: spiral box with the name beside it, for short spaces such as the website header and email headers.
+- `mychamaa-icon`: the spiral box alone, for app icons, favicons and social avatars (`mychamaa-icon-1024.png` for app stores).
+- `mychamaa-wordmark` / `-reversed`: the name only.
+
+Spiral box: navy #0B1B3F, corner radius 58/256, lime #C6F432 spiral, round line ends. On dark backgrounds the box gets a thin light edge (white at 16–18%) so it doesn't disappear.
+Wordmark: "chamaa" in Inter Display ExtraBold (outlined in the SVGs, so no font is needed) with a lime "my" tag tilted -8° above the "c". Keep the tag lime with navy text on every background.
 Colours: midnight navy #0B1B3F · ice blue #EEF4FB · electric blue #2F6BFF · chartreuse #C6F432.
-Keep the "my" tag lime with navy text on every background. Don't recolour or straighten it.
+Don't add glass, glow or gradients to the logo, and don't recolour the spiral.

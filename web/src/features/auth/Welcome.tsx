@@ -1,7 +1,7 @@
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { ThemeButton } from '../../components/TopBar';
-import { LogoLockup } from '../../components/LogoLockup';
+import { LogoStacked } from '../../components/Logo';
 
 export function Welcome({ onInvite }: { onInvite: () => void }) {
   const { t, lang, setLang } = useApp();
@@ -10,7 +10,7 @@ export function Welcome({ onInvite }: { onInvite: () => void }) {
     <main className="screen welcome">
       <header className="topbar"><span /><span className="grow" /><div className="topbar-r"><ThemeButton /></div></header>
       <div className="welcome-body">
-        <div className="logo-tile"><LogoLockup width={196} /></div>
+        <div className="logo-hero"><LogoStacked width={176} /></div>
         <h1 className="disp tag">{t.tag.split('\n').map((l) => <span key={l}>{l}<br /></span>)}</h1>
         <p className="muted sub">{t.sub}</p>
       </div>
