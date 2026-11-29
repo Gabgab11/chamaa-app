@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-11-29T00:40:00+02:00",
+  "updated": "2026-11-29T05:20:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -237,6 +237,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-11-29T05:20:00+02:00",
+      "at": "2026-11-29T05:20:00+02:00",
+      "by": "Gabby",
+      "title": "Security check passed and tightened",
+      "body": "We ran a full security check on the app and website. No keys or private data were exposed. Logins are now stricter (stronger passwords, a quiet robot check and safer email links), and the website is better protected."
+    },
     {
       "id": "2026-11-29T00:40:00+02:00",
       "at": "2026-11-29T00:40:00+02:00",
