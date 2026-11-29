@@ -10,4 +10,4 @@ export function appOrigin(): string {
 }
 
 /** Cloudflare Turnstile site key (public by design). Empty = bot check off. */
-export const TURNSTILE_SITE_KEY = '';
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAGX3tbhwtpY0wEJJ';
