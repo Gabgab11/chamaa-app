@@ -8,6 +8,7 @@ export function Placeholder({ title }: { title: string }) {
   return (
     <main className="screen has-nav">
       <TopBar title={<h1 className="topbar-h">{title}</h1>} />
+      <section className="card"><h2 className="card-t">{t.soonT}</h2><p className="muted small">{t.soon}</p></section>
     </main>
   );
 }
@@ -32,7 +33,6 @@ export function MeScreen() {
         <button type="button" className="lrow" onClick={toggleTheme}>{theme === 'dark' ? t.light : t.dark}</button>
         <button type="button" className="lrow danger" onClick={async () => { await backend.logOut(); setUser(null); nav.reset('welcome'); }}>{t.logout}</button>
       </section>
-      <section className="card"><h2 className="card-t">{t.soonT}</h2><p className="muted small">{t.soon}</p></section>
     </main>
   );
 }
