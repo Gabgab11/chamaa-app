@@ -174,7 +174,7 @@ h1, h2, p { margin: 0; }
 @keyframes spOut { to { opacity: 0; transform: scale(1.06); } }
 
 /* wordmark: lime "my" tag tilted above "chamaa" */
-.wordmark { position: relative; display: inline-block; padding-top: .34em; white-space: nowrap; line-height: 1; }
+.wordmark { position: relative; display: inline-block; white-space: nowrap; line-height: 1; }
 .wm-my { position: absolute; left: -.2em; top: -.06em; font-size: max(.31em, 8px); font-weight: 800; line-height: 1; letter-spacing: -.02em; background: var(--lime); color: var(--navy); padding: .26em .45em .3em; border-radius: .45em; transform: rotate(-8deg); transform-origin: left bottom; }
 
 /* ---------- identity check ---------- */
@@ -203,4 +203,5 @@ h1, h2, p { margin: 0; }
 .logo-hero { margin-bottom: 26px; }
 .logo-hero .lockup { display: block; height: auto; width: min(176px, 46vw); }
 .lockup.stacked { color: var(--text); display: block; }
-[data-theme="dark"] { --mark-edge: rgba(255,255,255,.16); }
+[data-theme="dark"] { --mark-edge: rgba(255,255,255,.16); --c-curl: var(--lime); }
+.wordmark .logo-word { display: block; height: 1.36em; width: auto; color: var(--text); }

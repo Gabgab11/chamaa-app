@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-11-29T17:20:00+02:00",
+  "updated": "2026-11-30T02:50:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -9,7 +9,7 @@
       "title": "Logo, name and colours",
       "status": "done",
       "date": "2026-11-28",
-      "note": "MyChamaa name with the lime \"my\" tag, and the new logo: a lime spiral in a navy box. Navy and electric-blue colours."
+      "note": "MyChamaa name with the lime \"my\" tag and a \"c\" that curls into a small spiral, plus the logo: a lime spiral in a navy box."
     },
     {
       "n": 2,
@@ -237,6 +237,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-11-30T02:50:00+02:00",
+      "at": "2026-11-30T02:50:00+02:00",
+      "by": "Marfee",
+      "title": "The \"c\" now curls into a spiral",
+      "body": "The name has a new touch: the \"c\" in chamaa now curls into a small spiral at the top, matching the logo. It's on the website, the app, the opening animation and the emails."
+    },
     {
       "id": "2026-11-29T17:20:00+02:00",
       "at": "2026-11-29T17:20:00+02:00",

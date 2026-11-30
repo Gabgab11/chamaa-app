@@ -1,8 +1,6 @@
-/** The MyChamaa wordmark: "my" in electric blue, "chamaa" in the text colour. */
+import { LogoWord } from './Logo';
+
+/** The MyChamaa name as drawn in the logo (curled "c"), sized by the surrounding font size. */
 export function Wordmark({ className }: { className?: string }) {
-  return (
-    <span className={`wordmark${className ? ` ${className}` : ''}`} aria-label="MyChamaa">
-      <span className="wm-my" aria-hidden="true">my</span><span aria-hidden="true">chamaa</span>
-    </span>
-  );
+  return <span className={`wordmark${className ? ` ${className}` : ''}`}><LogoWord /></span>;
 }

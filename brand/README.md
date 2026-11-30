@@ -8,6 +8,7 @@ Logo chosen 29 Nov 2026: **the lime spiral in a navy box**, flat, with the name 
 - `mychamaa-wordmark` / `-reversed`: the name only.
 
 Spiral box: navy #0B1B3F, corner radius 58/256, lime #C6F432 spiral, round line ends. On dark backgrounds the box gets a thin light edge (white at 16–18%) so it doesn't disappear.
-Wordmark: "chamaa" in Inter Display ExtraBold (outlined in the SVGs, so no font is needed) with a lime "my" tag tilted -8° above the "c". Keep the tag lime with navy text on every background.
+Wordmark (30 Nov 2026): "chamaa" in Inter Display ExtraBold, with a custom "c" whose top end curls inward into a small spiral (even weight, rising to the height of the "h"). A lime "my" tag tilted -8° sits above the "c". Letters are outlined in the SVGs, so no font is needed.
+The curled "c" is navy on light backgrounds and lime on dark ones. Keep the tag lime with navy text on every background.
 Colours: midnight navy #0B1B3F · ice blue #EEF4FB · electric blue #2F6BFF · chartreuse #C6F432.
 Don't add glass, glow or gradients to the logo, and don't recolour the spiral.
