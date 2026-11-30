@@ -1,371 +1,387 @@
 {
-  "project": "MyChamaa",
-  "launch": "2027-01-08",
-  "updated": "2026-11-30T03:10:00+02:00",
-  "steps": [
-    {
-      "n": 1,
-      "phase": "Design and planning",
-      "title": "Logo, name and colours",
-      "status": "done",
-      "date": "2026-11-28",
-      "note": "MyChamaa name with the lime \"my\" tag and a \"c\" that curls into a small spiral, plus the logo: a lime spiral in a navy box."
-    },
-    {
-      "n": 2,
-      "phase": "Design and planning",
-      "title": "Feature list and page list",
-      "status": "done",
-      "date": "2026-11-25"
-    },
-    {
-      "n": 3,
-      "phase": "Design and planning",
-      "title": "User flows: sign up, create a chama, pay, payout",
-      "status": "done",
-      "date": "2026-11-26"
-    },
-    {
-      "n": 4,
-      "phase": "Design and planning",
-      "title": "Design system: buttons, forms, cards, icons",
-      "status": "done",
-      "date": "2026-11-27"
-    },
-    {
-      "n": 5,
-      "phase": "Design and planning",
-      "title": "Clickable prototype to try on a phone",
-      "status": "done",
-      "date": "2026-11-26",
-      "note": "Every screen of the app can be tapped through."
-    },
-    {
-      "n": 6,
-      "phase": "Design and planning",
-      "title": "Kickoff call and design sign-off",
-      "status": "next"
-    },
-    {
-      "n": 7,
-      "phase": "Design and planning",
-      "title": "M-Pesa (Daraja) and SMS sender-ID applications",
-      "status": "waiting",
-      "note": "Needs the business registration details."
-    },
-    {
-      "n": 8,
-      "phase": "Build",
-      "title": "Website",
-      "status": "done",
-      "date": "2026-11-27",
-      "note": "Landing page with the pizza section, the \"One idea, everywhere\" strip and a Plans page."
-    },
-    {
-      "n": 9,
-      "phase": "Build",
-      "title": "Hosting set up",
-      "status": "done",
-      "date": "2026-11-27"
-    },
-    {
-      "n": 10,
-      "phase": "Build",
-      "title": "App foundation: fast, installs like an app",
-      "status": "done",
-      "date": "2026-11-27"
-    },
-    {
-      "n": 11,
-      "phase": "Build",
-      "title": "Splash and welcome screen",
-      "status": "done",
-      "date": "2026-11-27",
-      "note": "A coin circles the name and drops into the spiral box."
-    },
-    {
-      "n": 12,
-      "phase": "Build",
-      "title": "Sign up and log in screens",
-      "status": "done",
-      "date": "2026-11-27"
-    },
-    {
-      "n": 13,
-      "phase": "Build",
-      "title": "Home dashboard",
-      "status": "done",
-      "date": "2026-11-27",
-      "note": "Balance with hide eye and local currency, Pay, Goals, Invite and Statement."
-    },
-    {
-      "n": 14,
-      "phase": "Build",
-      "title": "Database and security rules",
-      "status": "done",
-      "date": "2026-11-28"
-    },
-    {
-      "n": 15,
-      "phase": "Build",
-      "title": "Real accounts and verification emails",
-      "status": "done",
-      "note": "Real sign-up, log-in, password reset and branded emails, tested end to end.",
-      "date": "2026-11-30"
-    },
-    {
-      "n": 16,
-      "phase": "Build",
-      "title": "Create a chama, invite and accept members",
-      "status": "done",
-      "date": "2026-11-30",
-      "note": "Create a chama in 3 steps, share its code or invite link, ask to join, and the treasurer or chair accepts."
-    },
-    {
-      "n": 17,
-      "phase": "Build",
-      "title": "Group rules and roles",
-      "status": "progress",
-      "note": "Started: officials set the rules and give members roles."
-    },
-    {
-      "n": 18,
-      "phase": "Build",
-      "title": "Contribution records",
-      "status": "next"
-    },
-    {
-      "n": 19,
-      "phase": "Build",
-      "title": "Payout rotation, swaps and approvals",
-      "status": "next"
-    },
-    {
-      "n": 20,
-      "phase": "Build",
-      "title": "Personal and group goals",
-      "status": "next"
-    },
-    {
-      "n": 21,
-      "phase": "Build",
-      "title": "Treasurer dashboard",
-      "status": "next"
-    },
-    {
-      "n": 22,
-      "phase": "Build",
-      "title": "Identity checks and bank accounts",
-      "status": "progress",
-      "note": "Switched on in test mode. Final check with a real sign-up next."
-    },
-    {
-      "n": 23,
-      "phase": "Build",
-      "title": "M-Pesa payments with automatic matching",
-      "status": "next"
-    },
-    {
-      "n": 24,
-      "phase": "Build",
-      "title": "Late payments and penalties",
-      "status": "next"
-    },
-    {
-      "n": 25,
-      "phase": "Build",
-      "title": "Reminders by SMS and email",
-      "status": "next"
-    },
-    {
-      "n": 26,
-      "phase": "Build",
-      "title": "Receipts and statements",
-      "status": "next"
-    },
-    {
-      "n": 27,
-      "phase": "Build",
-      "title": "Plans and billing",
-      "status": "next"
-    },
-    {
-      "n": 28,
-      "phase": "Build",
-      "title": "In-app notifications",
-      "status": "next"
-    },
-    {
-      "phase": "Build",
-      "title": "Connect all back ends: accounts, database, email and payments",
-      "status": "next",
-      "n": 29
-    },
-    {
-      "n": 30,
-      "phase": "Test and launch",
-      "title": "Testing on Android and iPhone, slow networks too",
-      "status": "next"
-    },
-    {
-      "n": 31,
-      "phase": "Test and launch",
-      "title": "Client and 2–3 chamas test it",
-      "status": "next"
-    },
-    {
-      "n": 32,
-      "phase": "Test and launch",
-      "title": "Security and privacy check",
-      "status": "next"
-    },
-    {
-      "phase": "Test and launch",
-      "title": "Domain purchase",
-      "status": "done",
-      "n": 33,
-      "date": "2026-11-28"
-    },
-    {
-      "n": 34,
-      "phase": "Test and launch",
-      "title": "Domain and go live",
-      "status": "progress",
-      "note": "mychamaa.com is connected. Going live comes after testing."
-    },
-    {
-      "n": 35,
-      "phase": "Test and launch",
-      "title": "Handover, guide and training",
-      "status": "next"
-    }
-  ],
-  "news": [
-    {
-      "id": "2026-11-30T03:10:00+02:00",
-      "at": "2026-11-30T03:10:00+02:00",
-      "by": "Daniel",
-      "title": "Chamas can now be created and joined",
-      "body": "You can create a chama with its own rules, share its code or invite link on WhatsApp, and people can ask to join. The treasurer or chair accepts them before they see anything in the group."
-    },
-    {
-      "id": "2026-11-30T03:00:00+02:00",
-      "at": "2026-11-30T03:00:00+02:00",
-      "by": "Mona",
-      "title": "Real accounts are finished",
-      "body": "Signing up, logging in, confirming your email and resetting your password are all working and tested, with MyChamaa-branded emails."
-    },
-    {
-      "id": "2026-11-30T02:50:00+02:00",
-      "at": "2026-11-30T02:50:00+02:00",
-      "by": "Marfee",
-      "title": "The \"c\" now curls into a spiral",
-      "body": "The name has a new touch: the \"c\" in chamaa now curls into a small spiral at the top, matching the logo. It's on the website, the app, the opening animation and the emails."
-    },
-    {
-      "id": "2026-11-29T17:20:00+02:00",
-      "at": "2026-11-29T17:20:00+02:00",
-      "by": "John",
-      "title": "New logo is in",
-      "body": "As requested, the piggy bank is gone: the logo is now the lime spiral in a navy box, with the name under it. It's on the website, the app, the app icon and the emails. The welcome screen text is also smaller and calmer."
-    },
-    {
-      "id": "2026-11-29T05:20:00+02:00",
-      "at": "2026-11-29T05:20:00+02:00",
-      "by": "Gabby",
-      "title": "Security check passed and tightened",
-      "body": "We ran a full security check on the app and website. No keys or private data were exposed. Logins are now stricter (stronger passwords, a quiet robot check and safer email links), and the website is better protected."
-    },
-    {
-      "id": "2026-11-29T00:40:00+02:00",
-      "at": "2026-11-29T00:40:00+02:00",
-      "by": "Daniel",
-      "title": "Branded account emails are live",
-      "body": "Welcome, password-reset and change-email messages now arrive in MyChamaa colours from hello@mychamaa.com. The first test reached the inbox."
-    },
-    {
-      "id": "2026-11-29T00:05:00+02:00",
-      "at": "2026-11-29T00:05:00+02:00",
-      "by": "Mona",
-      "title": "Identity checks switched on",
-      "body": "The app and the verification partner are now connected in test mode, and their first secure test message went through."
-    },
-    {
-      "id": "2026-11-28T23:55:00+02:00",
-      "at": "2026-11-28T23:55:00+02:00",
-      "by": "John",
-      "title": "Real accounts and identity check built",
-      "body": "Members now sign up with real, secure accounts, and a new \"Verify your identity\" step checks their ID and a selfie before any money moves."
-    },
-    {
-      "id": "2026-11-28T23:20:00+02:00",
-      "at": "2026-11-28T23:20:00+02:00",
-      "by": "Gabby",
-      "title": "Secure database is live",
-      "body": "Accounts, chamas and money records now have their own protected database, with 96 safety checks passing. Identity checks are set up in test mode."
-    },
-    {
-      "id": "2026-11-28T22:25:00+02:00",
-      "at": "2026-11-28T22:25:00+02:00",
-      "by": "Marfee",
-      "title": "Business email is live",
-      "body": "MyChamaa now has its own email: admin@, support@ and hello@mychamaa.com, with spam protection switched on."
-    },
-    {
-      "id": "2026-11-28T07:20:00+02:00",
-      "at": "2026-11-28T07:20:00+02:00",
-      "by": "Daniel",
-      "title": "mychamaa.com is connected",
-      "body": "The website now lives at mychamaa.com and the app at app.mychamaa.com, with padlock security on both."
-    },
-    {
-      "id": "2026-11-28T07:05:00+02:00",
-      "at": "2026-11-28T07:05:00+02:00",
-      "by": "Mona",
-      "title": "Name updated to MyChamaa",
-      "body": "The website, the app, the logo and the intro now all use the MyChamaa spelling."
-    },
-    {
-      "id": "2026-11-28T06:35:00+02:00",
-      "at": "2026-11-28T06:35:00+02:00",
-      "by": "John",
-      "title": "Live updates switched on",
-      "body": "Every finished step now arrives straight on your phone as a notification."
-    },
-    {
-      "at": "2026-11-27T23:45:00+02:00",
-      "title": "Plans now have their own page",
-      "body": "Basic, Plus and Platinum are on a separate Plans page.",
-      "by": "Gabby",
-      "id": "2026-11-27T23:45:00+02:00"
-    },
-    {
-      "at": "2026-11-27T23:30:00+02:00",
-      "title": "\"One idea, everywhere\"",
-      "body": "A rolling strip of savings-group names and \"Everyone gets a turn\" in 7 languages.",
-      "by": "Mona",
-      "id": "2026-11-27T23:30:00+02:00"
-    },
-    {
-      "at": "2026-11-27T23:10:00+02:00",
-      "title": "Pizza section added",
-      "body": "Shows how a chama works: one pot, everyone gets a turn.",
-      "by": "Daniel",
-      "id": "2026-11-27T23:10:00+02:00"
-    },
-    {
-      "at": "2026-11-27T21:00:00+02:00",
-      "title": "Splash screen updated",
-      "body": "The intro now shows the new MyChamaa name.",
-      "by": "Marfee",
-      "id": "2026-11-27T21:00:00+02:00"
-    }
-  ],
-  "team": [
-    "John",
-    "Marfee",
-    "Mona",
-    "Daniel",
-    "Gabby"
-  ]
+ "project": "MyChamaa",
+ "launch": "2027-01-08",
+ "updated": "2026-11-30T04:15:00+02:00",
+ "steps": [
+  {
+   "n": 1,
+   "phase": "Design and planning",
+   "title": "Logo, name and colours",
+   "status": "done",
+   "date": "2026-11-28",
+   "note": "MyChamaa name with the lime \"my\" tag and a \"c\" that curls into a small spiral, plus the logo: a lime spiral in a navy box."
+  },
+  {
+   "n": 2,
+   "phase": "Design and planning",
+   "title": "Feature list and page list",
+   "status": "done",
+   "date": "2026-11-25"
+  },
+  {
+   "n": 3,
+   "phase": "Design and planning",
+   "title": "User flows: sign up, create a chama, pay, payout",
+   "status": "done",
+   "date": "2026-11-26"
+  },
+  {
+   "n": 4,
+   "phase": "Design and planning",
+   "title": "Design system: buttons, forms, cards, icons",
+   "status": "done",
+   "date": "2026-11-27"
+  },
+  {
+   "n": 5,
+   "phase": "Design and planning",
+   "title": "Clickable prototype to try on a phone",
+   "status": "done",
+   "date": "2026-11-26",
+   "note": "Every screen of the app can be tapped through."
+  },
+  {
+   "n": 6,
+   "phase": "Design and planning",
+   "title": "Kickoff call and design sign-off",
+   "status": "next"
+  },
+  {
+   "n": 7,
+   "phase": "Design and planning",
+   "title": "M-Pesa (Daraja) and SMS sender-ID applications",
+   "status": "waiting",
+   "note": "Needs the business registration details."
+  },
+  {
+   "n": 8,
+   "phase": "Build",
+   "title": "Website",
+   "status": "done",
+   "date": "2026-11-27",
+   "note": "Landing page with the pizza section, the \"One idea, everywhere\" strip and a Plans page."
+  },
+  {
+   "n": 9,
+   "phase": "Build",
+   "title": "Hosting set up",
+   "status": "done",
+   "date": "2026-11-27"
+  },
+  {
+   "n": 10,
+   "phase": "Build",
+   "title": "App foundation: fast, installs like an app",
+   "status": "done",
+   "date": "2026-11-27"
+  },
+  {
+   "n": 11,
+   "phase": "Build",
+   "title": "Splash and welcome screen",
+   "status": "done",
+   "date": "2026-11-27",
+   "note": "A coin circles the name and drops into the spiral box."
+  },
+  {
+   "n": 12,
+   "phase": "Build",
+   "title": "Sign up and log in screens",
+   "status": "done",
+   "date": "2026-11-27"
+  },
+  {
+   "n": 13,
+   "phase": "Build",
+   "title": "Home dashboard",
+   "status": "done",
+   "date": "2026-11-27",
+   "note": "Balance with hide eye and local currency, Pay, Goals, Invite and Statement."
+  },
+  {
+   "n": 14,
+   "phase": "Build",
+   "title": "Database and security rules",
+   "status": "done",
+   "date": "2026-11-28"
+  },
+  {
+   "n": 15,
+   "phase": "Build",
+   "title": "Real accounts and verification emails",
+   "status": "done",
+   "note": "Real sign-up, log-in, password reset and branded emails, tested end to end.",
+   "date": "2026-11-30"
+  },
+  {
+   "n": 16,
+   "phase": "Build",
+   "title": "Create a chama, invite and accept members",
+   "status": "done",
+   "date": "2026-11-30",
+   "note": "Create a chama in 3 steps, share its code or invite link, ask to join, and the treasurer or chair accepts."
+  },
+  {
+   "n": 17,
+   "phase": "Build",
+   "title": "Group rules and roles",
+   "status": "done",
+   "note": "Treasurer and chair edit the rules and give roles. Every change is kept and members are told.",
+   "date": "2026-11-30"
+  },
+  {
+   "n": 18,
+   "phase": "Build",
+   "title": "Contribution records",
+   "status": "done",
+   "date": "2026-11-30",
+   "note": "The treasurer or chair records each payment with its M-Pesa code. Part payments are allowed, and nobody can be recorded as paying more than they owe."
+  },
+  {
+   "n": 19,
+   "phase": "Build",
+   "title": "Payout rotation, swaps and approvals",
+   "status": "done",
+   "date": "2026-11-30",
+   "note": "A fixed order for each rotation, exact payout amounts, turn swaps (both members agree, an official approves) and checks before every payout."
+  },
+  {
+   "n": 20,
+   "phase": "Build",
+   "title": "Personal and group goals",
+   "status": "done",
+   "date": "2026-11-30",
+   "note": "Members make their own goals. The treasurer or chair makes group goals that everyone can pay into."
+  },
+  {
+   "n": 21,
+   "phase": "Build",
+   "title": "Treasurer dashboard",
+   "status": "done",
+   "date": "2026-11-30",
+   "note": "One screen for the treasurer: money held now, who has not paid, what needs approving, and money alerts."
+  },
+  {
+   "n": 22,
+   "phase": "Build",
+   "title": "Identity checks and bank accounts",
+   "status": "progress",
+   "note": "Identity checks work (tested with a real ID in test mode). Payout accounts added: M-Pesa or bank, in your own name, with a 48-hour safety hold. Switching identity checks to live mode is next."
+  },
+  {
+   "n": 23,
+   "phase": "Build",
+   "title": "M-Pesa payments with automatic matching",
+   "status": "next"
+  },
+  {
+   "n": 24,
+   "phase": "Build",
+   "title": "Late payments and penalties",
+   "status": "next"
+  },
+  {
+   "n": 25,
+   "phase": "Build",
+   "title": "Reminders by SMS and email",
+   "status": "next"
+  },
+  {
+   "n": 26,
+   "phase": "Build",
+   "title": "Receipts and statements",
+   "status": "next"
+  },
+  {
+   "n": 27,
+   "phase": "Build",
+   "title": "Plans and billing",
+   "status": "next"
+  },
+  {
+   "n": 28,
+   "phase": "Build",
+   "title": "In-app notifications",
+   "status": "next"
+  },
+  {
+   "phase": "Build",
+   "title": "Connect all back ends: accounts, database, email and payments",
+   "status": "next",
+   "n": 29
+  },
+  {
+   "n": 30,
+   "phase": "Test and launch",
+   "title": "Testing on Android and iPhone, slow networks too",
+   "status": "next"
+  },
+  {
+   "n": 31,
+   "phase": "Test and launch",
+   "title": "Client and 2–3 chamas test it",
+   "status": "next"
+  },
+  {
+   "n": 32,
+   "phase": "Test and launch",
+   "title": "Security and privacy check",
+   "status": "next"
+  },
+  {
+   "phase": "Test and launch",
+   "title": "Domain purchase",
+   "status": "done",
+   "n": 33,
+   "date": "2026-11-28"
+  },
+  {
+   "n": 34,
+   "phase": "Test and launch",
+   "title": "Domain and go live",
+   "status": "progress",
+   "note": "mychamaa.com is connected. Going live comes after testing."
+  },
+  {
+   "n": 35,
+   "phase": "Test and launch",
+   "title": "Handover, guide and training",
+   "status": "next"
+  }
+ ],
+ "news": [
+  {
+   "id": "2026-11-30T04:15:00+02:00",
+   "at": "2026-11-30T04:15:00+02:00",
+   "by": "Gabby",
+   "title": "Payments, payouts and goals are in",
+   "body": "Treasurers can now record payments and run the payout rotation. Every payout is exactly what members paid in, and each member pays in what they get back. Members can swap turns, set personal goals and save towards group goals. Treasurers also have their own dashboard."
+  },
+  {
+   "id": "2026-11-30T03:10:00+02:00",
+   "at": "2026-11-30T03:10:00+02:00",
+   "by": "Daniel",
+   "title": "Chamas can now be created and joined",
+   "body": "You can create a chama with its own rules, share its code or invite link on WhatsApp, and people can ask to join. The treasurer or chair accepts them before they see anything in the group."
+  },
+  {
+   "id": "2026-11-30T03:00:00+02:00",
+   "at": "2026-11-30T03:00:00+02:00",
+   "by": "Mona",
+   "title": "Real accounts are finished",
+   "body": "Signing up, logging in, confirming your email and resetting your password are all working and tested, with MyChamaa-branded emails."
+  },
+  {
+   "id": "2026-11-30T02:50:00+02:00",
+   "at": "2026-11-30T02:50:00+02:00",
+   "by": "Marfee",
+   "title": "The \"c\" now curls into a spiral",
+   "body": "The name has a new touch: the \"c\" in chamaa now curls into a small spiral at the top, matching the logo. It's on the website, the app, the opening animation and the emails."
+  },
+  {
+   "id": "2026-11-29T17:20:00+02:00",
+   "at": "2026-11-29T17:20:00+02:00",
+   "by": "John",
+   "title": "New logo is in",
+   "body": "As requested, the piggy bank is gone: the logo is now the lime spiral in a navy box, with the name under it. It's on the website, the app, the app icon and the emails. The welcome screen text is also smaller and calmer."
+  },
+  {
+   "id": "2026-11-29T05:20:00+02:00",
+   "at": "2026-11-29T05:20:00+02:00",
+   "by": "Gabby",
+   "title": "Security check passed and tightened",
+   "body": "We ran a full security check on the app and website. No keys or private data were exposed. Logins are now stricter (stronger passwords, a quiet robot check and safer email links), and the website is better protected."
+  },
+  {
+   "id": "2026-11-29T00:40:00+02:00",
+   "at": "2026-11-29T00:40:00+02:00",
+   "by": "Daniel",
+   "title": "Branded account emails are live",
+   "body": "Welcome, password-reset and change-email messages now arrive in MyChamaa colours from hello@mychamaa.com. The first test reached the inbox."
+  },
+  {
+   "id": "2026-11-29T00:05:00+02:00",
+   "at": "2026-11-29T00:05:00+02:00",
+   "by": "Mona",
+   "title": "Identity checks switched on",
+   "body": "The app and the verification partner are now connected in test mode, and their first secure test message went through."
+  },
+  {
+   "id": "2026-11-28T23:55:00+02:00",
+   "at": "2026-11-28T23:55:00+02:00",
+   "by": "John",
+   "title": "Real accounts and identity check built",
+   "body": "Members now sign up with real, secure accounts, and a new \"Verify your identity\" step checks their ID and a selfie before any money moves."
+  },
+  {
+   "id": "2026-11-28T23:20:00+02:00",
+   "at": "2026-11-28T23:20:00+02:00",
+   "by": "Gabby",
+   "title": "Secure database is live",
+   "body": "Accounts, chamas and money records now have their own protected database, with 96 safety checks passing. Identity checks are set up in test mode."
+  },
+  {
+   "id": "2026-11-28T22:25:00+02:00",
+   "at": "2026-11-28T22:25:00+02:00",
+   "by": "Marfee",
+   "title": "Business email is live",
+   "body": "MyChamaa now has its own email: admin@, support@ and hello@mychamaa.com, with spam protection switched on."
+  },
+  {
+   "id": "2026-11-28T07:20:00+02:00",
+   "at": "2026-11-28T07:20:00+02:00",
+   "by": "Daniel",
+   "title": "mychamaa.com is connected",
+   "body": "The website now lives at mychamaa.com and the app at app.mychamaa.com, with padlock security on both."
+  },
+  {
+   "id": "2026-11-28T07:05:00+02:00",
+   "at": "2026-11-28T07:05:00+02:00",
+   "by": "Mona",
+   "title": "Name updated to MyChamaa",
+   "body": "The website, the app, the logo and the intro now all use the MyChamaa spelling."
+  },
+  {
+   "id": "2026-11-28T06:35:00+02:00",
+   "at": "2026-11-28T06:35:00+02:00",
+   "by": "John",
+   "title": "Live updates switched on",
+   "body": "Every finished step now arrives straight on your phone as a notification."
+  },
+  {
+   "at": "2026-11-27T23:45:00+02:00",
+   "title": "Plans now have their own page",
+   "body": "Basic, Plus and Platinum are on a separate Plans page.",
+   "by": "Gabby",
+   "id": "2026-11-27T23:45:00+02:00"
+  },
+  {
+   "at": "2026-11-27T23:30:00+02:00",
+   "title": "\"One idea, everywhere\"",
+   "body": "A rolling strip of savings-group names and \"Everyone gets a turn\" in 7 languages.",
+   "by": "Mona",
+   "id": "2026-11-27T23:30:00+02:00"
+  },
+  {
+   "at": "2026-11-27T23:10:00+02:00",
+   "title": "Pizza section added",
+   "body": "Shows how a chama works: one pot, everyone gets a turn.",
+   "by": "Daniel",
+   "id": "2026-11-27T23:10:00+02:00"
+  },
+  {
+   "at": "2026-11-27T21:00:00+02:00",
+   "title": "Splash screen updated",
+   "body": "The intro now shows the new MyChamaa name.",
+   "by": "Marfee",
+   "id": "2026-11-27T21:00:00+02:00"
+  }
+ ],
+ "team": [
+  "John",
+  "Marfee",
+  "Mona",
+  "Daniel",
+  "Gabby"
+ ]
 }
