@@ -2,6 +2,8 @@ import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
 import { useKyc } from '../kyc/useKyc';
+import { PhoneRows } from '../phone/Phone';
+import { turnOff } from '../../lib/pushClient';
 
 export function Placeholder({ title }: { title: string }) {
   const { t } = useApp();
@@ -30,8 +32,9 @@ export function MeScreen() {
       <section className="card list">
         <button type="button" className="lrow" onClick={() => nav.go('verify')}>{t.kycNav}<span className={`muted small kyc-tag ${kyc.status ?? ''}`}>{kyc.status ? kycLabel[kyc.status] : '…'}</span></button>
         <button type="button" className="lrow" onClick={() => nav.go('payacct')}>{t.paT}<span className="muted">›</span></button>
+        <PhoneRows />
         <button type="button" className="lrow" onClick={toggleTheme}>{theme === 'dark' ? t.light : t.dark}</button>
-        <button type="button" className="lrow danger" onClick={async () => { await backend.logOut(); setUser(null); nav.reset('welcome'); }}>{t.logout}</button>
+        <button type="button" className="lrow danger" onClick={async () => { await turnOff(backend); await backend.logOut(); setUser(null); nav.reset('welcome'); }}>{t.logout}</button>
       </section>
     </main>
   );

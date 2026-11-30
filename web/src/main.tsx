@@ -8,6 +8,8 @@ import { takeAuthRedirect } from './data/supabaseBackend';
 import { readString } from './lib/storage';
 import { strings } from './lib/i18n';
 import { savePendingJoin } from './features/chamas/useMyChamas';
+import { relink } from './lib/pushClient';
+import './lib/install';
 import './styles/tokens.css';
 import './styles/app.css';
 
@@ -19,6 +21,11 @@ async function start() {
   const user = await backend.currentUser();
   const q = new URLSearchParams(location.search);
   const fromKyc = q.get('kyc') === 'done';
+  // Opened from a phone notification.
+  if (q.get('open') === 'bell') {
+    try { sessionStorage.setItem('mc-open-bell', '1'); history.replaceState(null, '', location.pathname); } catch { /* ignore */ }
+  }
+  if (user) void relink(backend);
   if (fromKyc) { try { history.replaceState(null, '', location.pathname); } catch { /* ignore */ } }
   // Invite links look like app.mychamaa.com/join/CH-XXXXXXXX: keep the code until the person is signed in.
   const joinMatch = location.pathname.match(/^\/join\/([A-Za-z0-9-]{4,16})\/?$/);
@@ -45,6 +52,15 @@ async function start() {
 
 void start();
 
+if ('serviceWorker' in navigator) {
+  // A notification tapped while the app is already open.
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if ((e.data as { type?: string } | null)?.type === 'open-bell') {
+      try { sessionStorage.setItem('mc-open-bell', '1'); } catch { /* ignore */ }
+      window.dispatchEvent(new Event('mc-open-bell'));
+    }
+  });
+}
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => undefined); });
 }

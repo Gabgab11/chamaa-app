@@ -1,5 +1,5 @@
 // MyChamaa service worker: app shell offline, assets cache-first, never caches API or money calls.
-const VERSION = 'mychamaa-v8';
+const VERSION = 'mychamaa-v9';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/theme-boot.js'];
 
 self.addEventListener('install', (e) => {
@@ -31,4 +31,42 @@ self.addEventListener('fetch', (e) => {
       return res;
     })));
   }
+});
+
+// Phone notifications: the push carries no data; ask the server what kind of update it is.
+self.addEventListener('push', (e) => {
+  e.waitUntil((async () => {
+    let info = {};
+    try {
+      const sub = await self.registration.pushManager.getSubscription();
+      if (sub) {
+        const r = await fetch('/api/push/latest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+        if (r.ok) info = await r.json();
+      }
+    } catch (err) { /* show the plain version */ }
+    await self.registration.showNotification(info.title || 'MyChamaa', {
+      body: info.body || 'You have a new update.',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: 'mychamaa-update',
+      renotify: true,
+      data: { url: info.url && info.url.startsWith('/') ? info.url : '/?open=bell' },
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/?open=bell';
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) {
+      if (new URL(c.url).origin === location.origin) {
+        await c.focus();
+        c.postMessage({ type: 'open-bell' });
+        return;
+      }
+    }
+    await self.clients.openWindow(url);
+  })());
 });

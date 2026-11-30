@@ -16,7 +16,7 @@ export type MoneyFn =
   | 'add_payout_account' | 'my_payout_accounts' | 'set_default_payout_account'
   | 'create_goal' | 'add_to_goal' | 'archive_goal' | 'my_goals' | 'goal_lines'
   | 'create_chama_goal' | 'add_chama_goal_payment' | 'decide_chama_goal_payment' | 'close_chama_goal'
-  | 'treasurer_overview' | 'resolve_alert';
+  | 'treasurer_overview' | 'resolve_alert' | 'register_push_device' | 'remove_push_device';
 
 type Json = Record<string, unknown>;
 const str = (v: unknown) => (v == null ? '' : String(v));

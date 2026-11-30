@@ -319,3 +319,19 @@ h1, h2, p { margin: 0; }
 .pad { padding: 14px 0; }
 .lead { margin: -4px 2px 12px; }
 .sheet-body .list .mrow:last-child { border-bottom: 0; }
+
+/* ---------- install + notifications ---------- */
+.nt-row { cursor: default; gap: 12px; }
+.nt-row .grow { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.nt-note { font-weight: 400; }
+.switch { flex: none; width: 50px; height: 30px; border-radius: 30px; border: 0; padding: 3px; background: var(--surface2); cursor: pointer; position: relative; transition: background .2s; }
+.switch i { display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.switch.on { background: var(--ok); }
+.switch.on i { transform: translateX(20px); }
+.switch:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.steps { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 12px; }
+.steps li { line-height: 1.45; }
+.ios-share { display: inline-flex; vertical-align: -3px; margin-right: 6px; color: var(--blue); }
+.nudge { display: grid; gap: 10px; margin-top: 10px; }
+.nudge p { margin: 2px 0 0; }
+@media (prefers-reduced-motion: reduce) { .switch, .switch i { transition: none; } }

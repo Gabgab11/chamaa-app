@@ -15,6 +15,7 @@ import { JoinSheet } from '../chamas/JoinSheet';
 import { takePendingJoin, useMyChamas } from '../chamas/useMyChamas';
 import type { MyChama } from '../../data/types';
 import { useGoals } from '../goals/Goals';
+import { PhoneNudge } from '../phone/Phone';
 
 const WEEK = 7 * 24 * 3600 * 1000;
 
@@ -33,6 +34,16 @@ export function Home() {
   const [joinCode, setJoinCode] = useState<string | undefined>();
   // Signed in after opening an invite link: offer to join straight away.
   useEffect(() => { const c = takePendingJoin(); if (c) { setJoinCode(c); setJoinOpen(true); } }, []);
+  // Opened from a phone notification: show the bell straight away.
+  useEffect(() => {
+    const open = () => {
+      try { if (sessionStorage.getItem('mc-open-bell') !== '1') return; sessionStorage.removeItem('mc-open-bell'); } catch { /* ignore */ }
+      app.reloadDashboard(); setNotesOpen(true);
+    };
+    open();
+    window.addEventListener('mc-open-bell', open);
+    return () => window.removeEventListener('mc-open-bell', open);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { balance, weekIn } = useMemo(() => {
     if (!d) return { balance: 0, weekIn: 0 };
@@ -87,6 +98,7 @@ export function Home() {
         <>
           <div className="sec"><span>{t.chT}</span><button type="button" className="link inline" onClick={() => nav.go('chamas')}>{t.all}</button></div>
           {myChamas.slice(0, 3).map((c) => <ChamaItem key={c.id} c={c} onOpen={openChama} />)}
+          <PhoneNudge hasChama />
         </>
       ) : myChamas === null && (!d || d.chamas.length === 0) ? null : (!d || d.chamas.length === 0) ? (
         <section className="card">

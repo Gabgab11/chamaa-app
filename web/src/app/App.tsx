@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Forgot } from '../features/auth/Forgot';
 import { NewPassword } from '../features/auth/NewPassword';
 import { Verify } from '../features/kyc/Verify';
@@ -27,6 +27,12 @@ export function App() {
   const { t, user } = useApp();
   const nav = useNav();
   const [invite, setInvite] = useState(false);
+  // A notification tapped while the app is open: go to Home, which opens the bell.
+  useEffect(() => {
+    const go = () => { if (user && nav.route !== 'home') nav.reset('home'); };
+    window.addEventListener('mc-open-bell', go);
+    return () => window.removeEventListener('mc-open-bell', go);
+  }, [user, nav]);
   const [loginEmail, setLoginEmail] = useState('');
   // The intro plays once each time the app is opened (not on every screen change).
   const [intro, setIntro] = useState(() => {
