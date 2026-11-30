@@ -205,3 +205,50 @@ h1, h2, p { margin: 0; }
 .lockup.stacked { color: var(--text); display: block; }
 [data-theme="dark"] { --mark-edge: rgba(255,255,255,.16); --c-curl: var(--lime); }
 .wordmark .logo-word { display: block; height: 1.36em; width: auto; color: var(--text); }
+
+/* ---------- chamas (step 16) ---------- */
+.ch-list { display: grid; gap: 0; margin-top: 14px; }
+.ch-item { width: 100%; text-align: left; color: inherit; font: inherit; }
+.ch-item .grow { min-width: 0; }
+.ch-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.screen > .two { margin: 4px 0 4px; }
+.pill.role { background: var(--surface2); color: var(--text); }
+.pill.pend { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
+.pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.kbar { height: 6px; border-radius: 6px; background: var(--surface2); overflow: hidden; margin: 2px 0 6px; }
+.kbar i { display: block; height: 100%; background: var(--blue); border-radius: 6px; transition: width .3s ease; }
+.step-of { margin: 0 0 8px; }
+.kh { font-size: 20px; font-weight: 800; margin: 6px 0 14px; }
+.lbl2 { font-size: 13px; font-weight: 600; margin: 4px 0 7px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chips button { min-height: 40px; padding: 0 14px; border-radius: 999px; font-weight: 700; font-size: 13.5px; background: var(--surface); border: 1px solid var(--line); color: var(--text); }
+.chips button[aria-pressed='true'] { background: var(--pri); color: var(--pri-text); border-color: var(--pri); }
+.chip-note { margin: -6px 0 14px; }
+.pick2 { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; text-align: left; color: inherit; font: inherit; min-width: 0; }
+.pick2 .cc { font-size: 12px; font-weight: 800; background: var(--surface2); border-radius: 6px; padding: 3px 6px; flex: none; }
+.pick2-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.cur-v { font-size: 16px; }
+.cursym { font-size: 14px; color: var(--muted); }
+.in.pad-r { padding-right: 6px; }
+.done-btn { margin-top: 14px; }
+.codebox { margin: 6px 0 10px; }
+.codebox .code { font-size: clamp(24px, 7.4vw, 30px); letter-spacing: .04em; margin: 4px 0 12px; overflow-wrap: anywhere; }
+.code-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-sm.lime { background: var(--lime); color: var(--navy); }
+.btn-sm.ghost { background: rgba(255, 255, 255, .14); color: #fff; display: inline-flex; align-items: center; text-decoration: none; }
+.btn-sm.sec { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.mrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.mrow:last-child { border-bottom: 0; }
+.mrow .grow { min-width: 0; overflow-wrap: anywhere; }
+.av.sm2 { width: 32px; height: 32px; font-size: 12px; background: var(--surface2); color: var(--text); }
+.pos { width: 22px; text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); flex: none; }
+.req { flex-wrap: wrap; }
+.req-btns { display: flex; gap: 6px; margin-left: auto; }
+.req-btns .btn-sm { min-height: 36px; padding: 0 12px; }
+.ch-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ch-head-t { min-width: 0; }
+.ch-title { font-size: 16px; font-weight: 800; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.join-found { margin-bottom: 12px; }
+.center-link { display: block; margin: 12px auto 0; }
+.ch-item .rot { transform: rotate(-90deg); flex: none; color: var(--muted); }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { CountrySheet } from '../../components/CountrySheet';
@@ -10,6 +10,10 @@ import { BalanceCard } from './BalanceCard';
 import { useMoney } from './money';
 import { Notifications } from './Notifications';
 import { useKyc } from '../kyc/useKyc';
+import { ChamaItem } from '../chamas/Chamas';
+import { JoinSheet } from '../chamas/JoinSheet';
+import { takePendingJoin, useMyChamas } from '../chamas/useMyChamas';
+import type { MyChama } from '../../data/types';
 
 const WEEK = 7 * 24 * 3600 * 1000;
 
@@ -22,6 +26,11 @@ export function Home() {
   const [notesOpen, setNotesOpen] = useState(false);
   const d = dashboard;
   const kyc = useKyc();
+  const { list: myChamas, reload: reloadChamas } = useMyChamas();
+  const [joinOpen, setJoinOpen] = useState(false);
+  const [joinCode, setJoinCode] = useState<string | undefined>();
+  // Signed in after opening an invite link: offer to join straight away.
+  useEffect(() => { const c = takePendingJoin(); if (c) { setJoinCode(c); setJoinOpen(true); } }, []);
 
   const { balance, weekIn } = useMemo(() => {
     if (!d) return { balance: 0, weekIn: 0 };
@@ -35,7 +44,8 @@ export function Home() {
   if (!user) return null;
   const unread = d ? d.notices.filter((n) => !n.read).length : 0;
   const c = country(displayCountry);
-  const next = d?.chamas.find((ch) => ch.myStatus !== 'paid');
+  const next = d?.chamas.find((ch) => ch.myStatus !== 'paid' && !!ch.dueAt);
+  const openChama = (c: MyChama) => (c.state === 'invited' ? toast(t.waitingS) : nav.go('chama', c.id));
   const goal = d?.goals[0];
   const initials = ((user.firstName[0] || '') + (user.lastName[0] || '')).toUpperCase() || '#';
   const due = (iso: string) => new Date(iso).toLocaleDateString(m.locale, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -51,7 +61,7 @@ export function Home() {
         </button>
       </header>
 
-      <BalanceCard balance={balance} weekIn={weekIn} chamaCount={d?.chamas.length ?? 0} onCurrency={() => setCurOpen(true)} />
+      <BalanceCard balance={balance} weekIn={weekIn} chamaCount={Math.max(d?.chamas.length ?? 0, (myChamas ?? []).filter((c) => c.state !== 'invited').length)} onCurrency={() => setCurOpen(true)} />
       <p className="locnote">{fill(pickedCountry ? t.locPick : t.loc, { cur: c[3], country: c[1] })}</p>
 
       {kyc.status && kyc.status !== 'verified' ? (
@@ -62,16 +72,7 @@ export function Home() {
         </button>
       ) : null}
 
-      {!d || d.chamas.length === 0 ? (
-        <section className="card">
-          <h2 className="card-t">{t.noChT}</h2>
-          <p className="muted small">{t.noChS}</p>
-          <div className="two">
-            <button type="button" className="btn btn-pri sm" onClick={() => toast(t.soon)}>{t.chNew}</button>
-            <button type="button" className="btn btn-sec sm" onClick={() => toast(t.soon)}>{t.chJoin}</button>
-          </div>
-        </section>
-      ) : next ? (
+      {next ? (
         <>
           <div className="sec"><span>{t.next}</span><button type="button" className="link inline" onClick={() => nav.go('chamas')}>{t.all}</button></div>
           <section className="card row">
@@ -80,6 +81,20 @@ export function Home() {
             <button type="button" className="btn-sm pri" onClick={() => nav.go('pay')}>{t.pay}</button>
           </section>
         </>
+      ) : myChamas && myChamas.length > 0 ? (
+        <>
+          <div className="sec"><span>{t.chT}</span><button type="button" className="link inline" onClick={() => nav.go('chamas')}>{t.all}</button></div>
+          {myChamas.slice(0, 3).map((c) => <ChamaItem key={c.id} c={c} onOpen={openChama} />)}
+        </>
+      ) : myChamas === null && (!d || d.chamas.length === 0) ? null : (!d || d.chamas.length === 0) ? (
+        <section className="card">
+          <h2 className="card-t">{t.noChT}</h2>
+          <p className="muted small">{t.noChS}</p>
+          <div className="two">
+            <button type="button" className="btn btn-pri sm" onClick={() => nav.go('create')}>{t.chNew}</button>
+            <button type="button" className="btn btn-sec sm" onClick={() => { setJoinCode(undefined); setJoinOpen(true); }}>{t.chJoin}</button>
+          </div>
+        </section>
       ) : (
         <section className="card"><b>✓ {t.allPaid}</b><p className="muted small">{t.allPaidS}</p></section>
       )}
@@ -98,6 +113,7 @@ export function Home() {
 
       <p className="muted small note">{t.demoNote}</p>
 
+      <JoinSheet open={joinOpen} onClose={() => setJoinOpen(false)} initialCode={joinCode} onDone={() => void reloadChamas()} />
       <CountrySheet open={curOpen} title={t.curT} showCurrency onClose={() => setCurOpen(false)} onPick={(cc) => { app.setDisplayCountry(cc); setCurOpen(false); }} />
       <Notifications
         open={notesOpen}

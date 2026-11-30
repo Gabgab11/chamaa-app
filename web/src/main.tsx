@@ -7,6 +7,7 @@ import { makeBackend } from './data';
 import { takeAuthRedirect } from './data/supabaseBackend';
 import { readString } from './lib/storage';
 import { strings } from './lib/i18n';
+import { savePendingJoin } from './features/chamas/useMyChamas';
 import './styles/tokens.css';
 import './styles/app.css';
 
@@ -19,10 +20,16 @@ async function start() {
   const q = new URLSearchParams(location.search);
   const fromKyc = q.get('kyc') === 'done';
   if (fromKyc) { try { history.replaceState(null, '', location.pathname); } catch { /* ignore */ } }
+  // Invite links look like app.mychamaa.com/join/CH-XXXXXXXX: keep the code until the person is signed in.
+  const joinMatch = location.pathname.match(/^\/join\/([A-Za-z0-9-]{4,16})\/?$/);
+  if (joinMatch) {
+    savePendingJoin(joinMatch[1]);
+    try { history.replaceState(null, '', '/'); } catch { /* ignore */ }
+  }
   const hash = location.hash.slice(1);
   const initial: Route = user
-    ? link === 'recovery' ? 'newpw' : fromKyc ? 'verify' : 'home'
-    : hash === 'signup' || hash === 'login' ? hash : link ? 'login' : 'welcome';
+    ? link === 'recovery' ? 'newpw' : fromKyc ? 'verify' : joinMatch ? 'chamas' : 'home'
+    : hash === 'signup' || hash === 'login' ? hash : link ? 'login' : joinMatch ? 'signup' : 'welcome';
   const t = strings(readString('chamaa-lang') === 'sw' ? 'sw' : 'en');
   const toast = link === 'error' ? t.linkBad : link === 'confirmed' ? (user ? t.emailOk : t.emailOkLogin) : '';
   createRoot(document.getElementById('root')!).render(

@@ -1,5 +1,5 @@
 // MyChamaa service worker: app shell offline, assets cache-first, never caches API or money calls.
-const VERSION = 'mychamaa-v7';
+const VERSION = 'mychamaa-v8';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/theme-boot.js'];
 
 self.addEventListener('install', (e) => {

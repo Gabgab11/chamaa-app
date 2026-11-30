@@ -1,4 +1,4 @@
-import type { AuthError, Dashboard, KycStatus, Profile, SignUpInput } from './types';
+import type { AuthError, ChamaPreview, Dashboard, DecideResult, InviteResult, InviteRow, JoinResult, KycStatus, MyChama, NewChama, Profile, RosterMember, SignUpInput } from './types';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: AuthError };
 
@@ -22,4 +22,16 @@ export interface Backend {
   startKyc(): Promise<Result<{ status: KycStatus; url?: string }>>;
   /** After a password-reset link: set the new password. */
   setNewPassword(password: string): Promise<Result<null>>;
+
+  // ---------- chamas ----------
+  myChamas(): Promise<Result<MyChama[]>>;
+  createChama(input: NewChama): Promise<Result<{ id: string }>>;
+  /** Look up a chama by its join code (null when no chama has that code). */
+  previewChama(code: string): Promise<Result<ChamaPreview | null>>;
+  requestJoin(code: string): Promise<Result<JoinResult>>;
+  /** Treasurer or chair: accept or decline a join request. */
+  decideJoin(chamaId: string, userId: string, accept: boolean): Promise<Result<DecideResult>>;
+  roster(chamaId: string): Promise<Result<RosterMember[]>>;
+  inviteContact(chamaId: string, contact: string): Promise<Result<InviteResult>>;
+  invites(chamaId: string): Promise<Result<InviteRow[]>>;
 }

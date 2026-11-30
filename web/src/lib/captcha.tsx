@@ -18,7 +18,9 @@ const widgets: Array<{ id: string; token: string }> = [];
 const top = () => widgets[widgets.length - 1];
 let waiters: Array<(t: string) => void> = [];
 
-export const captchaOn = (): boolean => TURNSTILE_SITE_KEY.length > 0;
+// Off in the on-device test mode (localhost with ?backend=local), which never talks to the server.
+const LOCAL_TEST = typeof location !== 'undefined' && location.hostname === 'localhost' && new URLSearchParams(location.search).get('backend') === 'local';
+export const captchaOn = (): boolean => TURNSTILE_SITE_KEY.length > 0 && !LOCAL_TEST;
 
 function load(): Promise<Turnstile | null> {
   if (window.turnstile) return Promise.resolve(window.turnstile);

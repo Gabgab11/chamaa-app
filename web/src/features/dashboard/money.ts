@@ -9,6 +9,8 @@ export function useMoney() {
     currency: displayCurrency,
     show: (minor: Minor, from: string) => formatMoney(convert(minor, from, displayCurrency), displayCurrency, locale),
     raw: (minorInDisplay: Minor) => formatMoney(Math.round(minorInDisplay), displayCurrency, locale),
+    /** An amount in its own currency, unconverted (a chama's contribution is paid in the chama's currency). */
+    own: (minor: Minor, currency: string) => formatMoney(minor, currency, locale),
     toDisplay: (minor: Minor, from: string) => convert(minor, from, displayCurrency),
     locale,
   };

@@ -2,7 +2,7 @@ import { withCaptcha } from '../lib/captcha';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, appOrigin } from '../config';
 import { read, remove, write } from '../lib/storage';
 import type { Backend, Result } from './backend';
-import type { AuthError, Dashboard, KycStatus, Notice, Profile, SignUpInput } from './types';
+import type { AuthError, ChamaPreview, Dashboard, DecideResult, Frequency, Approval, InviteResult, InviteRow, JoinResult, KycStatus, MemberRole, MemberState, MyChama, Notice, Profile, RosterMember, SignUpInput } from './types';
 
 // Talks to Supabase Auth and the database over HTTPS with the publishable key.
 // Every read goes through row-level security, so a member only ever gets their own rows.
@@ -120,6 +120,31 @@ export async function takeAuthRedirect(): Promise<AuthRedirect> {
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 const fail = <T>(error: AuthError): Result<T> => ({ ok: false, error });
 const redirect = () => `redirect_to=${encodeURIComponent(appOrigin() + '/')}`;
+
+// ---------- chamas: database functions (RPC) ----------
+async function rpc(fn: string, args: Record<string, unknown> = {}): Promise<Result<unknown>> {
+  const s = await session();
+  if (!s) return fail('not_signed_in');
+  try {
+    const r = await call(`/rest/v1/rpc/${fn}`, { method: 'POST', token: s.access_token, body: JSON.stringify(args) });
+    if (r.status >= 200 && r.status < 300) return ok(r.body as unknown);
+    if (r.status === 401 || r.status === 403) return fail('not_signed_in');
+    return fail(r.status === 429 ? 'rate_limited' : 'unknown');
+  } catch {
+    return fail('network');
+  }
+}
+const rows = (v: unknown): Json[] => (Array.isArray(v) ? (v as Json[]) : []);
+const str = (v: unknown) => (v == null ? '' : String(v));
+const num = (v: unknown) => Number(v) || 0;
+function toMyChama(r: Json): MyChama {
+  return {
+    id: str(r.id), name: str(r.name), code: r.code == null ? null : str(r.code), country: str(r.country), currency: str(r.currency),
+    contribution: num(r.contribution_minor), frequency: str(r.frequency) as Frequency, approval: str(r.approval_policy) as Approval,
+    role: str(r.role) as MemberRole, state: str(r.state) as MemberState, members: num(r.members), pending: num(r.pending),
+  };
+}
+
 const KINDS = new Set(['pay', 'remind', 'payout', 'join', 'goal', 'swap', 'late']);
 
 export function createSupabaseBackend(): Backend {
@@ -252,6 +277,68 @@ export function createSupabaseBackend(): Backend {
         if (!r.ok) return fail('unknown');
         const url = typeof b.url === 'string' && /^https:\/\/[a-z0-9.-]+\.didit\.me\//.test(b.url) ? b.url : undefined;
         return ok({ status: String(b.status || 'pending') as KycStatus, url });
+      } catch {
+        return fail('network');
+      }
+    },
+
+    // ---------- chamas ----------
+    async myChamas() {
+      const r = await rpc('my_chamas');
+      return r.ok ? ok(rows(r.value).map(toMyChama)) : r;
+    },
+
+    async createChama(c) {
+      const r = await rpc('create_chama', {
+        p_name: c.name.trim(), p_country: c.country, p_currency: c.currency, p_contribution_minor: c.contribution,
+        p_frequency: c.frequency, p_first_due: c.firstDue, p_approval: c.approval, p_penalty_minor: c.penalty,
+      });
+      return r.ok && typeof r.value === 'string' ? ok({ id: r.value }) : r.ok ? fail('unknown') : r;
+    },
+
+    async previewChama(code) {
+      const r = await rpc('chama_preview', { p_code: code });
+      if (!r.ok) return r;
+      const p = rows(r.value)[0];
+      if (!p) return ok(null);
+      const v: ChamaPreview = {
+        id: str(p.id), name: str(p.name), country: str(p.country), currency: str(p.currency), contribution: num(p.contribution_minor),
+        frequency: str(p.frequency) as Frequency, members: num(p.members), myState: p.my_state == null ? null : (str(p.my_state) as MemberState),
+      };
+      return ok(v);
+    },
+
+    async requestJoin(code) {
+      const r = await rpc('request_join', { p_code: code });
+      return r.ok ? ok(str(r.value) as JoinResult) : r;
+    },
+
+    async decideJoin(chamaId, userId, accept) {
+      const r = await rpc('decide_join', { p_chama: chamaId, p_user: userId, p_accept: accept });
+      return r.ok ? ok(str(r.value) as DecideResult) : r;
+    },
+
+    async roster(chamaId) {
+      const r = await rpc('chama_roster', { p_chama: chamaId });
+      if (!r.ok) return r;
+      return ok(rows(r.value).map((m): RosterMember => ({
+        userId: str(m.user_id), firstName: str(m.first_name), lastName: str(m.last_name),
+        role: str(m.role) as MemberRole, state: str(m.state) as MemberState, pos: num(m.rotation_pos),
+      })));
+    },
+
+    async inviteContact(chamaId, contact) {
+      const r = await rpc('invite_contact', { p_chama: chamaId, p_contact: contact });
+      return r.ok ? ok(str(r.value) as InviteResult) : r;
+    },
+
+    async invites(chamaId) {
+      const s = await session();
+      if (!s) return fail('not_signed_in');
+      try {
+        const r = await call(`/rest/v1/invites?select=id,contact,accepted_by,created_at&chama_id=eq.${encodeURIComponent(chamaId)}&order=created_at.desc&limit=100`, { token: s.access_token });
+        if (r.status !== 200) return fail('unknown');
+        return ok(rows(r.body).map((i): InviteRow => ({ id: str(i.id), contact: str(i.contact), accepted: i.accepted_by != null, at: Date.parse(str(i.created_at)) || 0 })));
       } catch {
         return fail('network');
       }

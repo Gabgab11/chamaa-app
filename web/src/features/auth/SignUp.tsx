@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { savePendingJoin } from '../chamas/useMyChamas';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { CountrySheet } from '../../components/CountrySheet';
@@ -43,6 +44,8 @@ export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (e
     });
     setBusy(false);
     if (!r.ok) return setErr(r.error === 'email_exists' ? t.eExists : r.error === 'captcha' ? t.eCaptcha : r.error === 'rate_limited' ? t.eRate : r.error === 'weak_password' ? t.ePw : r.error === 'network' ? t.eNet : t.eCreds);
+    // A chama code typed at sign-up is offered as a join request once they log in.
+    if (f.invite.trim()) savePendingJoin(f.invite.trim());
     setSentTo(r.value.email);
   }
 

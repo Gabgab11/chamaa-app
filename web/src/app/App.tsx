@@ -7,6 +7,10 @@ import { LogIn } from '../features/auth/LogIn';
 import { SignUp } from '../features/auth/SignUp';
 import { Welcome } from '../features/auth/Welcome';
 import { Home } from '../features/dashboard/Home';
+import { ChamaPage } from '../features/chamas/ChamaPage';
+import { Chamas } from '../features/chamas/Chamas';
+import { CreateChama } from '../features/chamas/CreateChama';
+import { InviteScreen } from '../features/chamas/InviteScreen';
 import { BottomNav } from '../features/shell/BottomNav';
 import { MeScreen, Placeholder } from '../features/shell/Placeholder';
 import { Toast } from '../components/Toast';
@@ -40,12 +44,14 @@ export function App() {
     case 'forgot': screen = <Forgot />; break;
     case 'home': screen = <Home />; break;
     case 'me': screen = <MeScreen />; break;
-    case 'chamas': screen = <Placeholder title={t.nav[1]} />; break;
+    case 'chamas': screen = <Chamas />; break;
+    case 'create': screen = <CreateChama />; break;
+    case 'chama': screen = <ChamaPage />; break;
     case 'goals': screen = <Placeholder title={t.nav[2]} />; break;
     case 'pay': screen = <MoneyGate title={t.qa[0]} />; break;
     case 'verify': screen = <Verify />; break;
     case 'newpw': screen = <NewPassword />; break;
-    case 'invite': screen = <Placeholder title={t.qa[2]} />; break;
+    case 'invite': screen = <InviteScreen />; break;
     case 'stmt': screen = <Placeholder title={t.qa[3]} />; break;
   }
 

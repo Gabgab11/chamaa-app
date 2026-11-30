@@ -73,3 +73,69 @@ export interface SignUpInput {
   password: string;
   inviteCode?: string;
 }
+
+// ---------- Chamas (step 16) ----------
+export type MemberRole = 'member' | 'treasurer' | 'chair';
+export type MemberState = 'invited' | 'active' | 'suspended' | 'left';
+export type Frequency = 'weekly' | 'fortnightly' | 'monthly';
+export type Approval = 'auto' | 'one' | 'two';
+
+/** A chama the signed-in member belongs to, or has asked to join (state 'invited'). */
+export interface MyChama {
+  id: string;
+  name: string;
+  /** Join code; only shown to real members. */
+  code: string | null;
+  country: string;
+  currency: string;
+  contribution: Minor;
+  frequency: Frequency;
+  approval: Approval;
+  role: MemberRole;
+  state: MemberState;
+  members: number;
+  /** Join requests waiting (treasurer and chair only). */
+  pending: number;
+}
+
+export interface NewChama {
+  name: string;
+  country: string;
+  currency: string;
+  contribution: Minor;
+  frequency: Frequency;
+  firstDue: string; // ISO
+  approval: Approval;
+  penalty: Minor;
+}
+
+export interface ChamaPreview {
+  id: string;
+  name: string;
+  country: string;
+  currency: string;
+  contribution: Minor;
+  frequency: Frequency;
+  members: number;
+  myState: MemberState | null;
+}
+
+export interface RosterMember {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  role: MemberRole;
+  state: MemberState;
+  pos: number;
+}
+
+export interface InviteRow {
+  id: string;
+  contact: string;
+  accepted: boolean;
+  at: number;
+}
+
+export type JoinResult = 'requested' | 'already_requested' | 'already_member' | 'not_found' | 'full';
+export type InviteResult = 'invited' | 'already_invited' | 'bad_contact' | 'too_many';
+export type DecideResult = 'accepted' | 'declined' | 'not_pending';
