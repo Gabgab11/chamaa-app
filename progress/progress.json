@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-11-30T03:00:00+02:00",
+  "updated": "2026-11-30T03:10:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -117,13 +117,16 @@
       "n": 16,
       "phase": "Build",
       "title": "Create a chama, invite and accept members",
-      "status": "next"
+      "status": "done",
+      "date": "2026-11-30",
+      "note": "Create a chama in 3 steps, share its code or invite link, ask to join, and the treasurer or chair accepts."
     },
     {
       "n": 17,
       "phase": "Build",
       "title": "Group rules and roles",
-      "status": "next"
+      "status": "progress",
+      "note": "Started: officials set the rules and give members roles."
     },
     {
       "n": 18,
@@ -238,6 +241,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-11-30T03:10:00+02:00",
+      "at": "2026-11-30T03:10:00+02:00",
+      "by": "Daniel",
+      "title": "Chamas can now be created and joined",
+      "body": "You can create a chama with its own rules, share its code or invite link on WhatsApp, and people can ask to join. The treasurer or chair accepts them before they see anything in the group."
+    },
     {
       "id": "2026-11-30T03:00:00+02:00",
       "at": "2026-11-30T03:00:00+02:00",
