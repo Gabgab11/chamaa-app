@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
+import { Icon } from '../../components/Icon';
 import { TopBar } from '../../components/TopBar';
 import type { MyChama, RosterMember } from '../../data/types';
 import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
 import { InviteCard } from './InviteCard';
+import { GoalRow, GoalSheet, NewGoalSheet, useGoals } from '../goals/Goals';
+import { HistoryCard, MyMoneyCard, RulesCard, ScheduleCard, SwapsCard } from '../money/ChamaSections';
+import { RoleSheet, RulesSheet } from '../money/MoneySheets';
+import { TurnCard } from '../money/TurnCard';
+import { useChamaMoney } from '../money/useChamaMoney';
+import type { GoalItem } from '../../data/money';
 import { initialsOf, isOfficial } from './useMyChamas';
 
 /** One chama: its members, join requests (treasurer and chair) and invites. */
@@ -17,6 +24,12 @@ export function ChamaPage() {
   const [chama, setChama] = useState<MyChama | null | undefined>(undefined);
   const [roster, setRoster] = useState<RosterMember[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<'rules' | 'goal' | null>(null);
+  const [roleFor, setRoleFor] = useState<RosterMember | null>(null);
+  const [goalOpen, setGoalOpen] = useState<GoalItem | null>(null);
+  const active = !!chama && chama.state === 'active';
+  const { data: money, reload: reloadMoney } = useChamaMoney(id, active);
+  const goals = useGoals();
 
   const load = useCallback(async () => {
     if (!id) { setChama(null); return; }
@@ -48,6 +61,9 @@ export function ChamaPage() {
   }
 
   const official = isOfficial(chama);
+  const roundRunning = !!money?.schedule.length && money.schedule[0].status !== 'planned';
+  const chamaGoals = (goals.list ?? []).filter((g) => g.chamaId === chama.id);
+  const refreshAll = () => { void load(); void reloadMoney(); };
   const members = roster.filter((r) => r.state === 'active' || r.state === 'suspended');
   const waiting = roster.filter((r) => r.state === 'invited');
   const sub = `${chama.members === 1 ? t.memberN : fill(t.membersN, { n: chama.members })} · ${m.own(chama.contribution, chama.currency)} ${t.perFreq[chama.frequency]}`;
@@ -79,10 +95,35 @@ export function ChamaPage() {
         </>
       ) : null}
 
+      {official ? (
+        <button type="button" className="card kyc-banner tr-open" onClick={() => nav.go('treasurer', chama.id)}>
+          <span className="kyc-ic sm"><Icon name="stmt" size={20} /></span>
+          <span className="grow"><b>{t.trT}</b><span className="muted small">{t.trLive}</span></span>
+        </button>
+      ) : null}
+
+      {money ? (
+        <>
+          <div className="sec"><span>{t.rdT}</span></div>
+          <TurnCard chama={chama} money={money} official={official} reload={refreshAll} />
+          <MyMoneyCard chama={chama} money={money} />
+          <SwapsCard swaps={money.swaps} official={official} reload={refreshAll} />
+          <ScheduleCard chama={chama} money={money} reload={refreshAll} />
+        </>
+      ) : null}
+
+      <div className="sec"><span>{t.glGroup}</span>{official ? <button type="button" className="link inline" onClick={() => setSheet('goal')}>+ {t.glGroupNew}</button> : null}</div>
+      {chamaGoals.length ? chamaGoals.map((g) => <GoalRow key={g.id} g={g} onOpen={setGoalOpen} />)
+        : <section className="card"><p className="muted small">{t.glGroupNone}</p></section>}
+
+      <RulesCard chama={chama} penalty={chama.penalty} official={official} onEdit={() => setSheet('rules')} />
+
       <div className="sec"><span>{t.cmMembers}</span><span className="muted small">{members.length}</span></div>
+      {official ? <p className="muted small hint-top">{t.rsHint}</p> : null}
       <section className="card list">
         {members.map((p) => (
-          <div className="mrow" key={p.userId}>
+          <div className={`mrow ${official ? 'tap' : ''}`} key={p.userId} role={official ? 'button' : undefined} tabIndex={official ? 0 : undefined}
+            onClick={official ? () => setRoleFor(p) : undefined} onKeyDown={official ? (e) => { if (e.key === 'Enter') setRoleFor(p); } : undefined}>
             <span className="pos" aria-hidden="true">{p.pos}</span>
             <div className="av sm2" aria-hidden="true">{initialsOf(`${p.firstName} ${p.lastName}`)}</div>
             <div className="grow"><b>{p.firstName} {p.lastName}</b>{p.userId === user?.id ? <span className="muted small"> ({t.you})</span> : null}</div>
@@ -91,13 +132,15 @@ export function ChamaPage() {
         ))}
       </section>
 
-      <section className="card">
-        <h2 className="card-t">{t.cmNext}</h2>
-        <p className="muted small">{t.cmNextS}</p>
-      </section>
+      {money ? <HistoryCard items={money.history} /> : null}
 
       <div className="sec"><span>{t.cmInvite}</span></div>
       <InviteCard chama={chama} />
+
+      <RulesSheet open={sheet === 'rules'} onClose={() => setSheet(null)} chama={chama} penalty={chama.penalty} roundRunning={roundRunning} onDone={refreshAll} />
+      <RoleSheet open={!!roleFor} onClose={() => setRoleFor(null)} chamaId={chama.id} member={roleFor} onDone={refreshAll} />
+      <NewGoalSheet open={sheet === 'goal'} onClose={() => setSheet(null)} currency={chama.currency} chamaId={chama.id} onDone={() => void goals.reload()} />
+      <GoalSheet goal={goalOpen ? chamaGoals.find((g) => g.id === goalOpen.id) ?? goalOpen : null} onClose={() => setGoalOpen(null)} official={official} onDone={() => void goals.reload()} />
     </main>
   );
 }

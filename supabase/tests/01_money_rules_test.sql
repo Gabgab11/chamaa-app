@@ -85,8 +85,8 @@ select t.ok((select eligibility->'checks'->5->>'detail' from public.payouts) = '
 select t.ok(t.as_user(:B, $$select public.record_contribution((select cycle from cyc), auth.uid(), 200000, 'mpesa', 'QK1BBBB', 'k-b1')$$) like '42501%', 'members cannot record their own payment as paid');
 select t.ok(t.as_user(:A, $$select public.record_contribution((select cycle from cyc), '00000000-0000-0000-0000-00000000000a', 200000, 'mpesa', 'QK1AAAA', 'k-a1')$$) = '', 'treasurer records A');
 select t.ok(t.as_user(:A, $$select public.record_contribution((select cycle from cyc), '00000000-0000-0000-0000-00000000000a', 200000, 'mpesa', 'QK1AAAA', 'k-a1')$$) = '' and (select count(*) from public.contributions) = 1, 'retry with same key does not double count');
-select t.ok(t.as_user(:A, $$select public.record_contribution((select cycle from cyc), '00000000-0000-0000-0000-00000000000b', 200000, 'mpesa', 'QK1AAAA', 'k-b1')$$) like '23505%', 'same M-Pesa code cannot be used twice');
-select t.ok(t.as_user(:A, $$select public.record_contribution((select cycle from cyc), '00000000-0000-0000-0000-00000000000d', 200000, 'mpesa', 'QK1DDDD', 'k-d1')$$) like 'P0001%not_a_member%', 'cannot record for a non-member');
+select t.ok(t.val(:A, $$select public.record_contribution((select cycle from cyc), '00000000-0000-0000-0000-00000000000b', 200000, 'mpesa', 'QK1AAAA', 'k-b1')$$) = 'reference_used', 'same M-Pesa code cannot be used twice');
+select t.ok(t.val(:A, $$select public.record_contribution((select cycle from cyc), '00000000-0000-0000-0000-00000000000d', 200000, 'mpesa', 'QK1DDDD', 'k-d1')$$) = 'not_due', 'cannot record for a non-member');
 select t.as_user(:A, $$select public.record_contribution((select cycle from cyc), '00000000-0000-0000-0000-00000000000b', 200000, 'mpesa', 'QK1BBBB', 'k-b1')$$);
 select t.as_user(:A, $$select public.record_contribution((select cycle from cyc), '00000000-0000-0000-0000-00000000000c', 200000, 'cash', 'CASH-C1', 'k-c1')$$);
 select t.ok(t.val(:A, $$select public.advance_payout((select payout from cyc))$$) = 'awaiting_settlement', 'paid but not settled: waits for settlement');
@@ -172,6 +172,7 @@ begin
   perform t.ok(false, 'unbalanced entries are refused');
 exception when others then perform t.ok(sqlerrm like 'unbalanced_entry%', 'unbalanced entries are refused'); end $$;
 
+select n, case when ok then 'PASS' else 'FAIL' end, name, detail from t.results where not ok;
 select n, case when ok then 'PASS' else 'FAIL' end as result, name, detail from t.results order by n;
 select count(*) filter (where ok) as passed, count(*) filter (where not ok) as failed from t.results;
 rollback;

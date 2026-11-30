@@ -128,7 +128,9 @@ async function rpc(fn: string, args: Record<string, unknown> = {}): Promise<Resu
   try {
     const r = await call(`/rest/v1/rpc/${fn}`, { method: 'POST', token: s.access_token, body: JSON.stringify(args) });
     if (r.status >= 200 && r.status < 300) return ok(r.body as unknown);
-    if (r.status === 401 || r.status === 403) return fail('not_signed_in');
+    if (r.status === 401) return fail('not_signed_in');
+    // 403 from a function means "not allowed" (e.g. only officials), not a lost session
+    if (r.status === 403) return fail(String((r.body as Json | null)?.code || '') === '42501' ? 'unknown' : 'not_signed_in');
     return fail(r.status === 429 ? 'rate_limited' : 'unknown');
   } catch {
     return fail('network');
@@ -142,6 +144,7 @@ function toMyChama(r: Json): MyChama {
     id: str(r.id), name: str(r.name), code: r.code == null ? null : str(r.code), country: str(r.country), currency: str(r.currency),
     contribution: num(r.contribution_minor), frequency: str(r.frequency) as Frequency, approval: str(r.approval_policy) as Approval,
     role: str(r.role) as MemberRole, state: str(r.state) as MemberState, members: num(r.members), pending: num(r.pending),
+    penalty: num(r.penalty_minor), officials: num(r.officials) || 1,
   };
 }
 
@@ -342,6 +345,10 @@ export function createSupabaseBackend(): Backend {
       } catch {
         return fail('network');
       }
+    },
+
+    async rpc(fn, args = {}) {
+      return rpc(fn, args);
     },
 
     async setNewPassword(password) {

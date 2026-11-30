@@ -1,3 +1,4 @@
+import type { MoneyFn } from './money';
 import type { AuthError, ChamaPreview, Dashboard, DecideResult, InviteResult, InviteRow, JoinResult, KycStatus, MyChama, NewChama, Profile, RosterMember, SignUpInput } from './types';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: AuthError };
@@ -34,4 +35,7 @@ export interface Backend {
   roster(chamaId: string): Promise<Result<RosterMember[]>>;
   inviteContact(chamaId: string, contact: string): Promise<Result<InviteResult>>;
   invites(chamaId: string): Promise<Result<InviteRow[]>>;
+
+  // ---------- money (steps 17-22): database functions, checked on the server ----------
+  rpc(fn: MoneyFn, args?: Record<string, unknown>): Promise<Result<unknown>>;
 }

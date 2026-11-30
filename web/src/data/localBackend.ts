@@ -126,7 +126,7 @@ export function createLocalBackend(welcomeText: (first: string) => string): Back
       const all = read<LocalChama[]>(CHAMAS, []);
       const chama: MyChama = {
         id: newId(), name: input.name.trim(), code: newCode(), country: input.country, currency: input.currency,
-        contribution: input.contribution, frequency: input.frequency, approval: input.approval, role: 'treasurer', state: 'active', members: 1, pending: 0,
+        contribution: input.contribution, frequency: input.frequency, approval: input.approval, role: 'treasurer', state: 'active', members: 1, pending: 0, penalty: input.penalty, officials: 1,
       };
       write(CHAMAS, [{ chama, owner: me, invites: [] }, ...all]);
       return { ok: true, value: { id: chama.id } };
@@ -185,6 +185,11 @@ export function createLocalBackend(welcomeText: (first: string) => string): Back
       const d = read<Dashboard>(dataKey(userId), emptyDashboard());
       d.notices = d.notices.map((n) => ({ ...n, read: true }));
       write(dataKey(userId), d);
+    },
+
+    // Money features need the server: on this device-only test backend they report "not ready".
+    async rpc() {
+      return { ok: false, error: 'not_ready' };
     },
   };
 }

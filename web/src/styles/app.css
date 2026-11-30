@@ -252,3 +252,70 @@ h1, h2, p { margin: 0; }
 .join-found { margin-bottom: 12px; }
 .center-link { display: block; margin: 12px auto 0; }
 .ch-item .rot { transform: rotate(-90deg); flex: none; color: var(--muted); }
+
+/* ---------- steps 17-22: turns, payouts, swaps, goals, treasurer, payout accounts ---------- */
+.btn.sm { min-height: 44px; font-size: 14px; }
+.btn-danger { background: var(--late); color: var(--bg); }
+.turn .card-t + .muted { margin-bottom: 12px; }
+.turn-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.turn-who { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.turn-amt { font-size: 28px; line-height: 1.15; }
+.bar2 { position: relative; height: 10px; border-radius: 10px; background: var(--surface2); margin: 10px 0 6px; overflow: hidden; }
+.bar2 i, .bar2 b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; }
+.bar2 i { background: color-mix(in srgb, var(--lime) 70%, var(--surface2)); }
+.bar2 b { background: var(--ok); }
+.bar2.thin { height: 7px; }
+.mine-line { margin: 10px 0 2px; font-size: 14px; }
+.dues { margin: 8px 0 4px; border-top: 1px solid var(--line); }
+.dues .mrow { flex-wrap: wrap; }
+.dues .btn-sm { min-height: 34px; padding: 0 10px; font-size: 13px; }
+.pill.due-paid { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.due-part { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
+.pill.due-due { background: var(--surface2); color: var(--muted); }
+.pill.due-late { background: color-mix(in srgb, var(--late) 15%, transparent); color: var(--late); }
+.checks { margin: 12px 0 4px; display: grid; gap: 6px; font-size: 13.5px; }
+.checks .lbl2 { margin: 0 0 2px; }
+.ck { display: flex; gap: 8px; align-items: baseline; }
+.ck span { width: 14px; flex: none; text-align: center; font-weight: 800; }
+.ck.yes span { color: var(--ok); }
+.ck.no { color: var(--muted); }
+.turn-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.turn-acts .btn { width: auto; flex: 1 1 140px; padding: 0 14px; }
+.turn-acts p { flex: 1 1 100%; }
+.pays { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.pays summary { cursor: pointer; font-weight: 700; font-size: 14px; min-height: 36px; display: flex; align-items: center; gap: 6px; }
+.mrow.gone { opacity: .5; text-decoration: line-through; }
+.kyc-banner.inset { margin: 10px 0 4px; }
+.sched .turnrow.paid { opacity: .7; }
+.sched .turnrow.current { background: color-mix(in srgb, var(--lime) 14%, transparent); margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.pill.tst-paid { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.tst-current { background: var(--lime); color: var(--navy); }
+.pill.tst-upcoming, .pill.tst-planned { background: var(--surface2); color: var(--muted); }
+.fair { margin: -2px 2px 6px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 4px; }
+.tiles > div, .tiles3 > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tiles b, .tiles3 b { font-size: 19px; overflow-wrap: anywhere; }
+.tiles3 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+.tiles3 .held { grid-column: 1 / -1; }
+.tiles3 .held b { font-size: 28px; }
+.rules { display: grid; gap: 10px; }
+.rl { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.rl b { text-align: right; overflow-wrap: anywhere; }
+.dest { background: var(--surface2); margin: 6px 0 14px; }
+.dest-n { font-size: 22px; margin: 2px 0; letter-spacing: .02em; }
+.stack-btns { display: grid; gap: 8px; margin-bottom: 12px; }
+.sev-high { color: var(--late); }
+.goal.gl { margin-top: 0; margin-bottom: 10px; }
+.goal.gl.group { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+.goal.gl.group .bar { background: var(--surface2); }
+.goal.gl.group .bar i { background: var(--ok); }
+.gl-sub { margin-top: 4px; opacity: .8; }
+.gl-big { font-size: 20px; margin-bottom: 8px; }
+.hint-top { margin: -4px 2px 8px; }
+.mrow.tap { cursor: pointer; }
+.mrow.tap:active { opacity: .7; }
+.tr-open { margin-top: 4px; }
+.topbar-t2 { display: flex; flex-direction: column; }
+.pad { padding: 14px 0; }
+.lead { margin: -4px 2px 12px; }
+.sheet-body .list .mrow:last-child { border-bottom: 0; }

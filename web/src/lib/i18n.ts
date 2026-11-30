@@ -1,5 +1,7 @@
+import { enMoney, swMoney } from './i18n-money';
+
 // Strings for the screens moved so far. Kiswahili falls back to English where not yet translated.
-const en = {
+const enBase = {
   tag: 'Save together.\nGrow together.',
   sub: 'Contributions, payouts and shared goals, tracked securely in one place.',
   create: 'Create account', login: 'Log in', inv: 'I have an invite code',
@@ -78,11 +80,13 @@ const en = {
   cmNext: 'Contributions and payouts', cmNextS: 'The treasurer will open the first round here. This part is being moved over next.',
   invT: 'Invite people', invPick: 'Choose a chama', invNoChama: 'Create or join a chama first, then invite people to it.',
 };
+const en = { ...enBase, ...enMoney };
 
 export type Strings = typeof en;
 export type Lang = 'en' | 'sw';
 
 const sw: Partial<Strings> = {
+  ...swMoney,
   chT: 'Chama zangu', role: { treasurer: 'Mweka hazina', chair: 'Mwenyekiti', member: 'Mwanachama' }, waiting: 'Inasubiri idhini',
   waitingS: 'Mweka hazina au mwenyekiti atakukubali. Tutakujulisha.',
   membersN: 'Wanachama {n}', memberN: 'Mwanachama 1', perFreq: { weekly: 'kwa wiki', fortnightly: 'kila wiki 2', monthly: 'kwa mwezi' },

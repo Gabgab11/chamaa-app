@@ -14,6 +14,7 @@ import { ChamaItem } from '../chamas/Chamas';
 import { JoinSheet } from '../chamas/JoinSheet';
 import { takePendingJoin, useMyChamas } from '../chamas/useMyChamas';
 import type { MyChama } from '../../data/types';
+import { useGoals } from '../goals/Goals';
 
 const WEEK = 7 * 24 * 3600 * 1000;
 
@@ -27,6 +28,7 @@ export function Home() {
   const d = dashboard;
   const kyc = useKyc();
   const { list: myChamas, reload: reloadChamas } = useMyChamas();
+  const { list: goalsList } = useGoals();
   const [joinOpen, setJoinOpen] = useState(false);
   const [joinCode, setJoinCode] = useState<string | undefined>();
   // Signed in after opening an invite link: offer to join straight away.
@@ -46,7 +48,7 @@ export function Home() {
   const c = country(displayCountry);
   const next = d?.chamas.find((ch) => ch.myStatus !== 'paid' && !!ch.dueAt);
   const openChama = (c: MyChama) => (c.state === 'invited' ? toast(t.waitingS) : nav.go('chama', c.id));
-  const goal = d?.goals[0];
+  const goal = goalsList?.find((g) => g.kind === 'personal') ?? goalsList?.[0] ?? d?.goals[0];
   const initials = ((user.firstName[0] || '') + (user.lastName[0] || '')).toUpperCase() || '#';
   const due = (iso: string) => new Date(iso).toLocaleDateString(m.locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -100,18 +102,17 @@ export function Home() {
       )}
 
       {goal ? (
-        <section className="goal">
+        <button type="button" className="goal" onClick={() => nav.go('goals')}>
           <div className="goal-h"><b>{goal.name}</b><span className="disp pct">{Math.min(100, Math.round((goal.saved / goal.target) * 100))}%</span></div>
           <div className="bar"><i style={{ width: `${Math.min(100, (goal.saved / goal.target) * 100)}%` }} /></div>
-          <div className="small">{m.show(goal.saved, goal.currency)} {t.of} {m.show(goal.target, goal.currency)} · {t.by} {due(goal.date)}</div>
-        </section>
+          <div className="small">{m.own(goal.saved, goal.currency)} {t.of} {m.own(goal.target, goal.currency)} · {t.by} {due(goal.date)}</div>
+        </button>
       ) : (
         <button type="button" className="goal empty" onClick={() => nav.go('goals')}>
           <b>{t.noGoalT}</b><span className="small">{t.noGoalS}</span>
         </button>
       )}
 
-      <p className="muted small note">{t.demoNote}</p>
 
       <JoinSheet open={joinOpen} onClose={() => setJoinOpen(false)} initialCode={joinCode} onDone={() => void reloadChamas()} />
       <CountrySheet open={curOpen} title={t.curT} showCurrency onClose={() => setCurOpen(false)} onPick={(cc) => { app.setDisplayCountry(cc); setCurOpen(false); }} />

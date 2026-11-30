@@ -96,6 +96,10 @@ export interface MyChama {
   members: number;
   /** Join requests waiting (treasurer and chair only). */
   pending: number;
+  /** Late penalty in the chama's currency (0 = none). */
+  penalty: Minor;
+  /** Active treasurer + chair count. */
+  officials: number;
 }
 
 export interface NewChama {
