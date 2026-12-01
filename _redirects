@@ -1,3 +1,8 @@
+# The old demo addresses go to the real app.
+/app          https://app.mychamaa.com/  301
+/app/*        https://app.mychamaa.com/  301
+/prototype    https://app.mychamaa.com/  301
+/prototype/*  https://app.mychamaa.com/  301
 # Source and tooling folders are kept in the repo but never served by the website.
 /supabase/*      /  302
 /web/*           /  302
