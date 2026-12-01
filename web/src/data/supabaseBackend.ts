@@ -351,6 +351,24 @@ export function createSupabaseBackend(): Backend {
       return rpc(fn, args);
     },
 
+    async api(path, body) {
+      const s = await session();
+      if (!s) return fail('not_signed_in');
+      try {
+        const r = await fetch(path, {
+          method: body === undefined ? 'GET' : 'POST',
+          headers: { authorization: `Bearer ${s.access_token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        const b = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+        if (r.status === 401) return fail('not_signed_in');
+        if (r.status === 503) return fail('not_ready');
+        return ok({ status: r.status, body: b });
+      } catch {
+        return fail('network');
+      }
+    },
+
     async setNewPassword(password) {
       const s = await session();
       if (!s) return fail('not_signed_in');

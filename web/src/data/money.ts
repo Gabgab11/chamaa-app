@@ -16,7 +16,8 @@ export type MoneyFn =
   | 'add_payout_account' | 'my_payout_accounts' | 'set_default_payout_account'
   | 'create_goal' | 'add_to_goal' | 'archive_goal' | 'my_goals' | 'goal_lines'
   | 'create_chama_goal' | 'add_chama_goal_payment' | 'decide_chama_goal_payment' | 'close_chama_goal'
-  | 'treasurer_overview' | 'resolve_alert' | 'register_push_device' | 'remove_push_device';
+  | 'treasurer_overview' | 'resolve_alert' | 'register_push_device' | 'remove_push_device'
+  | 'my_dues' | 'pay_status' | 'chama_settlement';
 
 type Json = Record<string, unknown>;
 const str = (v: unknown) => (v == null ? '' : String(v));
@@ -168,3 +169,19 @@ export function parseOverview(v: unknown): Overview {
     openDisputes: num(b.open_disputes), alerts: parseAlerts(b.alerts), collectedAll: num(b.collected_all), paidOutAll: num(b.paid_out_all), heldNow: num(b.held_now),
   };
 }
+
+export interface DueItem {
+  chamaId: string; chamaName: string; cycleId: string; turn: number; dueAt: number; recipientFirst: string; currency: string;
+  left: Minor; canPay: boolean; reason: string; feeMpesa: Minor; feeCard: Minor; holdUntil: number | null;
+}
+export const parseDues = (v: unknown): DueItem[] => rows(v).map((r) => ({
+  chamaId: str(r.chama_id), chamaName: str(r.chama_name), cycleId: str(r.cycle_id), turn: num(r.turn), dueAt: time(r.due_at) ?? 0,
+  recipientFirst: str(r.recipient_first), currency: str(r.currency), left: num(r.left_minor), canPay: r.can_pay === true,
+  reason: str(r.reason), feeMpesa: num(r.fee_mpesa), feeCard: num(r.fee_card), holdUntil: time(r.hold_until),
+}));
+
+export interface Settlement { bank: string; masked: string; name: string; activeFrom: number; addedAt: number }
+export const parseSettlement = (v: unknown): Settlement | null => {
+  const b = obj(v);
+  return b.masked ? { bank: str(b.bank), masked: str(b.masked), name: str(b.name), activeFrom: time(b.active_from) ?? 0, addedAt: time(b.added_at) ?? 0 } : null;
+};

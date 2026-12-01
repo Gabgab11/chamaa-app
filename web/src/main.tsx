@@ -9,6 +9,7 @@ import { readString } from './lib/storage';
 import { strings } from './lib/i18n';
 import { savePendingJoin } from './features/chamas/useMyChamas';
 import { relink } from './lib/pushClient';
+import { takePayReturn } from './features/pay/PayScreen';
 import './lib/install';
 import './styles/tokens.css';
 import './styles/app.css';
@@ -26,6 +27,9 @@ async function start() {
     try { sessionStorage.setItem('mc-open-bell', '1'); history.replaceState(null, '', location.pathname); } catch { /* ignore */ }
   }
   if (user) void relink(backend);
+  // Back from Paystack's payment page.
+  const fromPay = takePayReturn(q);
+  if (fromPay) { try { history.replaceState(null, '', location.pathname); } catch { /* ignore */ } }
   if (fromKyc) { try { history.replaceState(null, '', location.pathname); } catch { /* ignore */ } }
   // Invite links look like app.mychamaa.com/join/CH-XXXXXXXX: keep the code until the person is signed in.
   const joinMatch = location.pathname.match(/^\/join\/([A-Za-z0-9-]{4,16})\/?$/);
@@ -35,7 +39,7 @@ async function start() {
   }
   const hash = location.hash.slice(1);
   const initial: Route = user
-    ? link === 'recovery' ? 'newpw' : fromKyc ? 'verify' : joinMatch ? 'chamas' : 'home'
+    ? link === 'recovery' ? 'newpw' : fromKyc ? 'verify' : fromPay ? 'pay' : joinMatch ? 'chamas' : 'home'
     : hash === 'signup' || hash === 'login' ? hash : link ? 'login' : joinMatch ? 'signup' : 'welcome';
   const t = strings(readString('chamaa-lang') === 'sw' ? 'sw' : 'en');
   const toast = link === 'error' ? t.linkBad : link === 'confirmed' ? (user ? t.emailOk : t.emailOkLogin) : '';

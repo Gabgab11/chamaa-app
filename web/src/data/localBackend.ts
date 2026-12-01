@@ -191,5 +191,8 @@ export function createLocalBackend(welcomeText: (first: string) => string): Back
     async rpc() {
       return { ok: false, error: 'not_ready' };
     },
+    async api() {
+      return { ok: false, error: 'not_ready' };
+    },
   };
 }

@@ -14,6 +14,7 @@ import { InviteScreen } from '../features/chamas/InviteScreen';
 import { GoalsScreen } from '../features/goals/Goals';
 import { PayoutAccounts } from '../features/payacct/PayoutAccounts';
 import { Treasurer } from '../features/treasurer/Treasurer';
+import { PayScreen } from '../features/pay/PayScreen';
 import { BottomNav } from '../features/shell/BottomNav';
 import { MeScreen, Placeholder } from '../features/shell/Placeholder';
 import { Toast } from '../components/Toast';
@@ -59,7 +60,7 @@ export function App() {
     case 'goals': screen = <GoalsScreen />; break;
     case 'treasurer': screen = <Treasurer />; break;
     case 'payacct': screen = <PayoutAccounts />; break;
-    case 'pay': screen = <MoneyGate title={t.qa[0]} />; break;
+    case 'pay': screen = <MoneyGate />; break;
     case 'verify': screen = <Verify />; break;
     case 'newpw': screen = <NewPassword />; break;
     case 'invite': screen = <InviteScreen />; break;
@@ -77,8 +78,8 @@ export function App() {
 }
 
 /** Paying in needs a verified identity; until then the member is sent to the identity check. */
-function MoneyGate({ title }: { title: string }) {
+function MoneyGate() {
   const { status } = useKyc();
   if (status === null) return <main className="screen" aria-busy="true" />;
-  return status === 'verified' ? <Placeholder title={title} /> : <Verify />;
+  return status === 'verified' ? <PayScreen /> : <Verify />;
 }

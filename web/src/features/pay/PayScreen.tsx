@@ -1,0 +1,119 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useApp } from '../../app/app-state';
+import { useNav } from '../../app/nav';
+import { TopBar } from '../../components/TopBar';
+import { parseDues, type DueItem } from '../../data/money';
+import { fill } from '../../lib/i18n';
+import { useMoney } from '../dashboard/money';
+
+const PENDING_KEY = 'mc-pay-ref';
+
+/** Pay this turn's contribution with M-Pesa or card. The amount and fee come from the database. */
+export function PayScreen() {
+  const { t, backend, toast, reloadDashboard } = useApp();
+  const nav = useNav();
+  const m = useMoney();
+  const [dues, setDues] = useState<DueItem[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  const [checking, setChecking] = useState<{ ref: string; state: 'pending' | 'paid' | 'failed' | 'refund_needed' | 'unknown'; amount?: number; currency?: string } | null>(null);
+  const tries = useRef(0);
+
+  const load = useCallback(async () => {
+    const r = await backend.rpc('my_dues');
+    setDues(r.ok ? parseDues(r.value) : []);
+  }, [backend]);
+  useEffect(() => { void load(); }, [load]);
+
+  // Coming back from Paystack: check the payment until it's settled one way or the other.
+  useEffect(() => {
+    let ref = '';
+    try { ref = sessionStorage.getItem(PENDING_KEY) || ''; } catch { /* ignore */ }
+    if (!/^MC-[A-Z0-9-]{10,40}$/.test(ref)) return;
+    setChecking({ ref, state: 'pending' });
+    tries.current = 0;
+    let stop = false;
+    const tick = async () => {
+      if (stop) return;
+      tries.current++;
+      const r = await backend.api('/api/pay/status', { reference: ref });
+      const st = r.ok ? String(r.value.body.status || 'pending') : 'pending';
+      if (st === 'paid' || st === 'failed' || st === 'refund_needed' || st === 'unknown') {
+        try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
+        setChecking({ ref, state: st, amount: r.ok ? Number(r.value.body.amount) : undefined, currency: r.ok ? String(r.value.body.currency || '') : undefined });
+        if (st === 'paid') { toast(t.pyPaid); reloadDashboard(); void load(); }
+        return;
+      }
+      if (tries.current < 40) setTimeout(tick, 3000);
+    };
+    void tick();
+    return () => { stop = true; };
+  }, [backend, load, reloadDashboard, t.pyPaid, toast]);
+
+  async function pay(d: DueItem, channel: 'mpesa' | 'card') {
+    setErr(''); setBusy(`${d.cycleId}:${channel}`);
+    const r = await backend.api('/api/pay/start', { cycle: d.cycleId, channel });
+    if (!r.ok) { setBusy(null); return setErr(r.error === 'network' ? t.eNet : r.error === 'not_ready' ? t.pyNotReady : t.eSave); }
+    const url = String(r.value.body.url || '');
+    const ref = String(r.value.body.reference || '');
+    if (r.value.status !== 200 || !/^https:\/\/checkout\.paystack\.com\//.test(url)) {
+      setBusy(null);
+      const code = String(r.value.body.error || '');
+      return setErr((t.pyWhy as Record<string, string>)[code] ?? t.eSave);
+    }
+    try { sessionStorage.setItem(PENDING_KEY, ref); } catch { /* ignore */ }
+    location.assign(url);   // Paystack's own secure page; it sends the member back to the app afterwards
+  }
+
+  const day = (ms: number) => new Date(ms).toLocaleDateString(m.locale, { weekday: 'short', day: 'numeric', month: 'short' });
+  return (
+    <main className="screen">
+      <TopBar title={<h1 className="topbar-h">{t.qa[0]}</h1>} />
+
+      {checking ? (
+        <section className={`card pay-result ${checking.state}`} role="status">
+          {checking.state === 'pending' ? <><b>{t.pyChecking}</b><p className="muted small">{t.pyCheckingS}</p></>
+            : checking.state === 'paid' ? <><b>✓ {t.pyPaid}</b><p className="muted small">{checking.amount && checking.currency ? fill(t.pyPaidS, { a: m.own(checking.amount, checking.currency) }) : ''}</p></>
+            : checking.state === 'refund_needed' ? <><b>{t.pyRefundT}</b><p className="muted small">{t.pyRefundS}</p></>
+            : <><b>{t.pyFailedT}</b><p className="muted small">{t.pyFailedS}</p></>}
+        </section>
+      ) : null}
+
+      {dues === null ? <section className="card" aria-busy="true"><p className="muted small">…</p></section>
+        : dues.length === 0 ? <section className="card"><b>{t.pyNone}</b><p className="muted small">{t.pyNoneS}</p></section>
+        : dues.map((d) => (
+          <section className="card pay-card" key={d.cycleId}>
+            <div className="turn-top"><b>{d.chamaName}</b><span className="muted small">{fill(t.rdDue, { d: day(d.dueAt) })}</span></div>
+            <div className="disp turn-amt">{m.own(d.left, d.currency)}</div>
+            <p className="muted small">{fill(t.pyFor, { n: d.recipientFirst, x: d.turn })}</p>
+            {d.canPay ? (
+              <>
+                <div className="pay-opts">
+                  <button type="button" className="btn btn-pri" disabled={!!busy} onClick={() => void pay(d, 'mpesa')}>
+                    {busy === `${d.cycleId}:mpesa` ? '…' : fill(t.pyMpesa, { a: m.own(d.left + d.feeMpesa, d.currency) })}
+                  </button>
+                  <button type="button" className="btn btn-sec" disabled={!!busy} onClick={() => void pay(d, 'card')}>
+                    {busy === `${d.cycleId}:card` ? '…' : fill(t.pyCard, { a: m.own(d.left + d.feeCard, d.currency) })}
+                  </button>
+                </div>
+                <p className="muted small">{fill(t.pyFees, { a: m.own(d.left, d.currency), m: m.own(d.feeMpesa, d.currency), c: m.own(d.feeCard, d.currency) })}</p>
+              </>
+            ) : (
+              <p className="muted small">{fill((t.pyWhy as Record<string, string>)[d.reason] ?? t.pyCant, { d: d.holdUntil ? day(d.holdUntil) : '' })}</p>
+            )}
+          </section>
+        ))}
+      {err ? <p className="err" role="alert">{err}</p> : null}
+      <p className="muted small note">{t.pySafe}</p>
+      <button type="button" className="link center-link" onClick={() => nav.go('chamas')}>{t.chT}</button>
+    </main>
+  );
+}
+
+/** On return from Paystack (?pay=REF), remember the reference so the Pay screen can check it. */
+export function takePayReturn(q: URLSearchParams): boolean {
+  const ref = q.get('pay') || '';
+  if (!/^MC-[A-Z0-9-]{10,40}$/.test(ref)) return false;
+  try { sessionStorage.setItem(PENDING_KEY, ref); } catch { /* ignore */ }
+  return true;
+}

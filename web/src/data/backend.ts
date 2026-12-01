@@ -38,4 +38,8 @@ export interface Backend {
 
   // ---------- money (steps 17-22): database functions, checked on the server ----------
   rpc(fn: MoneyFn, args?: Record<string, unknown>): Promise<Result<unknown>>;
+  /** The app's own server routes for payments (they hold the provider keys). GET without a body, POST with one. */
+  api(path: ApiPath, body?: Record<string, unknown>): Promise<Result<{ status: number; body: Record<string, unknown> }>>;
 }
+
+export type ApiPath = '/api/pay/banks' | '/api/pay/account' | '/api/pay/start' | '/api/pay/status';

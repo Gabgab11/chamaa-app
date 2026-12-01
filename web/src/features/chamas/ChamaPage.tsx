@@ -11,6 +11,7 @@ import { GoalRow, GoalSheet, NewGoalSheet, useGoals } from '../goals/Goals';
 import { HistoryCard, MyMoneyCard, RulesCard, ScheduleCard, SwapsCard } from '../money/ChamaSections';
 import { RoleSheet, RulesSheet } from '../money/MoneySheets';
 import { TurnCard } from '../money/TurnCard';
+import { GroupAccount } from '../pay/GroupAccount';
 import { useChamaMoney } from '../money/useChamaMoney';
 import type { GoalItem } from '../../data/money';
 import { initialsOf, isOfficial } from './useMyChamas';
@@ -117,6 +118,7 @@ export function ChamaPage() {
         : <section className="card"><p className="muted small">{t.glGroupNone}</p></section>}
 
       <RulesCard chama={chama} penalty={chama.penalty} official={official} onEdit={() => setSheet('rules')} />
+      {active ? <GroupAccount chama={chama} official={official} /> : null}
 
       <div className="sec"><span>{t.cmMembers}</span><span className="muted small">{members.length}</span></div>
       {official ? <p className="muted small hint-top">{t.rsHint}</p> : null}

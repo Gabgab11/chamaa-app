@@ -335,3 +335,14 @@ h1, h2, p { margin: 0; }
 .nudge { display: grid; gap: 10px; margin-top: 10px; }
 .nudge p { margin: 2px 0 0; }
 @media (prefers-reduced-motion: reduce) { .switch, .switch i { transition: none; } }
+
+/* ---------- payments ---------- */
+.pay-card .turn-amt { margin: 4px 0 2px; }
+.pay-opts { display: grid; gap: 8px; margin: 12px 0 8px; }
+.pay-result { border-left: 4px solid var(--blue); }
+.pay-result.paid { border-left-color: var(--ok); }
+.pay-result.failed, .pay-result.refund_needed { border-left-color: var(--late); }
+.pay-result p { margin: 4px 0 0; }
+.bank-list { max-height: 220px; overflow-y: auto; display: grid; gap: 4px; margin: -4px 0 12px; }
+.bank-list button { text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.bank-list button.on { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 10%, var(--surface)); font-weight: 700; }
