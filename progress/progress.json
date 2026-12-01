@@ -1,7 +1,7 @@
 {
  "project": "MyChamaa",
  "launch": "2027-01-08",
- "updated": "2026-11-30T04:15:00+02:00",
+ "updated": "2026-12-01T21:10:00+02:00",
  "steps": [
   {
    "n": 1,
@@ -250,6 +250,13 @@
   }
  ],
  "news": [
+  {
+   "id": "2026-12-01T21:10:00+02:00",
+   "at": "2026-12-01T21:10:00+02:00",
+   "by": "John",
+   "title": "Install the app and get phone notifications",
+   "body": "MyChamaa can now be added to your phone's home screen with one tap, and it can send phone notifications when a payment is due, recorded or paid out. On iPhone, add it to the Home Screen first, then turn notifications on under Me."
+  },
   {
    "id": "2026-11-30T04:15:00+02:00",
    "at": "2026-11-30T04:15:00+02:00",
