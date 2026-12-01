@@ -2,7 +2,7 @@ import type { Backend } from '../data/backend';
 import { isIos, isStandalone } from './install';
 
 // Phone notifications for the signed-in member. Same public key as the portal (the private half stays on the server).
-const VAPID_PUBLIC = 'BKAgTwWuErYhKkYX6UM3-1oRkovkoT0zZTUAIepf0HmZVVfEgmXyk7dMq81rHZM98ETA42Ol9ZykYtAF2IEYCqY';
+const VAPID_PUBLIC = 'BDu3vhQ461FJKepd8NpbpOOKOfERhQhvC1pVm1vkvC6i--yQD2zGtzT4Uz0vlAvHVuNLGkAqGscfnm_AGkBHL_Y';
 
 export type PushState = 'unsupported' | 'needs_install' | 'blocked' | 'off' | 'on';
 

@@ -136,7 +136,7 @@ h2{font-size:15px;margin:20px 2px 8px}
   <p class="foot">Updates appear here as soon as they're built. Last update <span id="upd">–</span>.</p>
 </div>
 <script>
-const VAPID_PUBLIC = 'BKAgTwWuErYhKkYX6UM3-1oRkovkoT0zZTUAIepf0HmZVVfEgmXyk7dMq81rHZM98ETA42Ol9ZykYtAF2IEYCqY';
+const VAPID_PUBLIC = 'BDu3vhQ461FJKepd8NpbpOOKOfERhQhvC1pVm1vkvC6i--yQD2zGtzT4Uz0vlAvHVuNLGkAqGscfnm_AGkBHL_Y';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (d, t) => { const x = new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? d + 'T12:00:00' : d); return isNaN(x) ? '' : x.toLocaleString(undefined, t ? { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
@@ -194,11 +194,26 @@ const keyBytes = (b) => Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, 
 let reg = null, installPrompt = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
 
+// The sending key was replaced on 1 Dec 2026. A phone signed up with the old key is moved to the new one
+// without asking again (permission is already given), so it keeps getting updates.
+async function currentSub(r) {
+  let sub = await r.pushManager.getSubscription();
+  if (sub) {
+    const k = sub.options && sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+    const want = keyBytes(VAPID_PUBLIC);
+    const same = k && k.length === want.length && k.every((b, i) => b === want[i]);
+    if (!same && Notification.permission === 'granted') {
+      try { await sub.unsubscribe(); } catch (e) {}
+      sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
+    }
+  }
+  return sub;
+}
 async function subscribe() {
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') { $('msg').textContent = 'Notifications are blocked. Turn them on in your phone Settings → Notifications.'; return false; }
   reg = reg || await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) });
+  const sub = (await currentSub(reg)) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) });
   await remember(sub);
   onState();
   return !!sub;
@@ -215,7 +230,7 @@ async function remember(sub) {
 let regState = '';
 function setReg(st) { regState = st; const el = document.getElementById('reg'); if (el) el.textContent = st === 'ok' ? 'This phone is registered for updates ✓' : st ? 'Could not register this phone (' + st.slice(5) + '). Tap Test to try again.' : ''; }
 async function refreshReg() {
-  try { const r = reg || await navigator.serviceWorker.ready; const sub = await r.pushManager.getSubscription(); if (sub && Notification.permission === 'granted') await remember(sub); } catch (e) {}
+  try { const r = reg || await navigator.serviceWorker.ready; const sub = Notification.permission === 'granted' ? await currentSub(r) : null; if (sub) await remember(sub); } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshReg(); });
 function onState() { $('notify').innerHTML = '<div class="on-line"><span>🔔 Notifications are on</span><button class="btn sec" id="test" type="button">Test</button></div><div class="msg" id="reg"></div><div class="msg" id="msg" role="status"></div>'; setReg(regState); $('test').addEventListener('click', sendTest); }
@@ -223,7 +238,7 @@ function onState() { $('notify').innerHTML = '<div class="on-line"><span>🔔 No
 async function setup() {
   if (!('serviceWorker' in navigator)) { $('on').hidden = true; $('nhint').textContent = 'This browser cannot show notifications. Use Safari on iPhone or Chrome on Android.'; return; }
   reg = await navigator.serviceWorker.register('/progress/sw.js', { scope: '/progress/' });
-  const existing = pushOK && Notification.permission === 'granted' ? await reg.pushManager.getSubscription() : null;
+  const existing = pushOK && Notification.permission === 'granted' ? await currentSub(reg) : null;
   if (existing) { remember(existing); onState(); return; }
   // First open from the iPhone home screen: ask straight away with one big button.
   let skipped = false; try { skipped = sessionStorage.getItem('mc-skip') === '1'; } catch (e) {}
