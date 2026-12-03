@@ -19,6 +19,7 @@ import { BottomNav } from '../features/shell/BottomNav';
 import { MeScreen } from '../features/shell/Placeholder';
 import { StatementScreen } from '../features/statement/Statement';
 import { Toast } from '../components/Toast';
+import { TopBar } from '../components/TopBar';
 import { Splash } from '../features/shell/Splash';
 import { HelpScreen } from '../features/help/Help';
 import { TermsGate, TermsScreen } from '../features/legal/Legal';
@@ -34,6 +35,7 @@ function GuestPrompt() {
   const { t } = useApp();
   return (
     <main className="screen gate">
+      <TopBar />
       <h1 className="disp h1">{t.guestT}</h1>
       <p className="muted lead">{t.guestS}</p>
       <button type="button" className="btn btn-pri" onClick={() => leaveGuest('#signup')}>{t.create}</button>

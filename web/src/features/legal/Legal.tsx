@@ -101,7 +101,7 @@ export function TermsScreen({ which }: { which: 'terms' | 'privacy' }) {
 
 /** Signed-in people who haven't accepted the current terms see this before anything else. */
 export function TermsGate({ children }: { children: ReactNode }) {
-  const { t, backend, user } = useApp();
+  const { t, backend, user, setUser } = useApp();
   const nav = useNav();
   const [need, setNeed] = useState<boolean | null>(null);
   const [agree, setAgree] = useState(false);
@@ -138,6 +138,7 @@ export function TermsGate({ children }: { children: ReactNode }) {
         setBusy(false);
         if (r.ok) setNeed(false);
       }}>{t.tmAccept}</button>
+      <button type="button" className="link" onClick={async () => { await backend.logOut(); setUser(null); nav.reset('welcome'); }}>{t.logout}</button>
     </main>
   );
 }

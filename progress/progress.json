@@ -1,7 +1,7 @@
 {
  "project": "MyChamaa",
  "launch": "2027-01-08",
- "updated": "2026-12-03T21:30:00+03:00",
+ "updated": "2026-12-03T20:15:00+02:00",
  "steps": [
   {
    "n": 1,
@@ -250,6 +250,13 @@
   }
  ],
  "news": [
+  {
+   "id": "2026-12-03T20:15:00+02:00",
+   "at": "2026-12-03T20:15:00+02:00",
+   "by": "Mona",
+   "title": "A way back on every screen",
+   "body": "We checked every screen in the app for a way back. The guest screen now has a back button, and the terms screen has a Log out option, so nobody gets stuck."
+  },
   {
    "id": "2026-12-03T21:30:00+03:00",
    "at": "2026-12-03T21:30:00+03:00",

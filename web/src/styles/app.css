@@ -376,6 +376,7 @@ h1, h2, p { margin: 0; }
 .sent-box { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .legal p { margin: 6px 0; }
 .gate { display: flex; flex-direction: column; gap: 12px; padding-top: 32px; }
+.gate > .topbar { margin: -20px 0 0; }
 .gate-logo { display: flex; justify-content: center; }
 .guest-bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--lime); color: var(--navy); font-size: 13px; font-weight: 600; }
 .guest-bar .grow { flex: 1; }
