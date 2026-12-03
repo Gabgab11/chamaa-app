@@ -1,4 +1,8 @@
 import { enMoney, swMoney } from './i18n-money';
+import { enMore } from './i18n-more';
+import { swMore } from './i18n-more-sw';
+import { fr } from './i18n-fr';
+import { pt } from './i18n-pt';
 
 // Strings for the screens moved so far. Kiswahili falls back to English where not yet translated.
 const enBase = {
@@ -30,9 +34,9 @@ const enBase = {
   chNew: '+ Create a chama', chJoin: 'Join with a code', allPaid: 'All paid up this cycle', allPaidS: 'Nice. Your next contribution opens with the next cycle.',
   dueIn: 'Due {d}', chamasN: '{n} chamas', chamaN: '1 chama', noChamas: 'No chamas', weekPill: '+ {a} this week',
   noGoalT: 'Set your first goal', noGoalS: 'School fees, rent, land, a business… save for anything.',
-  demoNote: 'Your account is saved securely. Payments and goals are moving over next.',
+  demoNote: 'Your account is saved securely.',
   of: 'of', by: 'by', next: 'Next contribution', all: 'See all', pay: 'Pay',
-  soonT: 'Moving over next', soon: 'This screen is being moved to the new app. It works in the demo for now.',
+  soonT: 'Coming soon', soon: 'This screen is coming soon.',
   welcomeN: 'Welcome to MyChamaa, {n}! Create or join a chama to get started.',
   back: 'Back', close: 'Close', light: 'Light mode', dark: 'Dark mode', logout: 'Log out',
   kycT: 'Verify your identity', kycNav: 'Identity',
@@ -80,10 +84,13 @@ const enBase = {
   cmNext: 'Contributions and payouts', cmNextS: 'The treasurer will open the first round here. This part is being moved over next.',
   invT: 'Invite people', invPick: 'Choose a chama', invNoChama: 'Create or join a chama first, then invite people to it.',
 };
-const en = { ...enBase, ...enMoney };
+const en = { ...enBase, ...enMoney, ...enMore };
 
 export type Strings = typeof en;
-export type Lang = 'en' | 'sw';
+export type Lang = 'en' | 'sw' | 'fr' | 'pt';
+/** Languages offered, each named in its own language. */
+export const LANGS: Array<[Lang, string]> = [['en', 'English'], ['sw', 'Kiswahili'], ['fr', 'Français'], ['pt', 'Português']];
+export const isLang = (v: unknown): v is Lang => v === 'en' || v === 'sw' || v === 'fr' || v === 'pt';
 
 const sw: Partial<Strings> = {
   ...swMoney,
@@ -139,7 +146,7 @@ const sw: Partial<Strings> = {
   of: 'kati ya', by: 'kufikia', next: 'Mchango unaofuata', all: 'Ona zote', pay: 'Lipa',
 };
 
-const table: Record<Lang, Partial<Strings>> = { en, sw };
+const table: Record<Lang, Partial<Strings>> = { en, sw: { ...sw, ...swMore }, fr, pt };
 
 export function strings(lang: Lang): Strings {
   return { ...en, ...table[lang] } as Strings;

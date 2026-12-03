@@ -46,3 +46,22 @@
   --ok: #9BD13C;
   --late: #FF9C7A;
 }
+
+/* Gradient look: the dark palette on a MyChamaa gradient (navy to electric blue, a touch of chartreuse).
+   Cards and sheets stay solid so every amount is easy to read. */
+:root[data-theme='gradient'] {
+  color-scheme: dark;
+  --bg: #0B1B3F;
+  --surface: #0F2148;
+  --surface2: #18306A;
+  --text: #F3F7FF;
+  --muted: #B4C3E0;
+  --line: #2A4380;
+  --icon: #9DBBFF;
+  --hero: linear-gradient(135deg, #2F6BFF 0%, #1B3F9E 55%, #0B1B3F 100%);
+  --hero-muted: #D2DEF7;
+  --pig: #EEF4FF;
+  --navoff: #9AAACB;
+  --ok: #B5E550;
+  --late: #FFA285;
+}

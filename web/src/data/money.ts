@@ -17,7 +17,11 @@ export type MoneyFn =
   | 'create_goal' | 'add_to_goal' | 'archive_goal' | 'my_goals' | 'goal_lines'
   | 'create_chama_goal' | 'add_chama_goal_payment' | 'decide_chama_goal_payment' | 'close_chama_goal'
   | 'treasurer_overview' | 'resolve_alert' | 'register_push_device' | 'remove_push_device'
-  | 'my_dues' | 'pay_status' | 'chama_settlement';
+  | 'my_dues' | 'pay_status' | 'chama_settlement'
+  | 'remind_member' | 'settle_penalty' | 'chama_standing' | 'chama_penalties' | 'my_streaks' | 'set_late_rules'
+  | 'move_turn_to_end' | 'remove_after_round' | 'payout_not_received' | 'resume_payout' | 'payout_tries'
+  | 'raise_dispute' | 'chama_disputes' | 'resolve_dispute' | 'submit_support_request' | 'my_support_requests'
+  | 'accept_terms' | 'my_terms';
 
 type Json = Record<string, unknown>;
 const str = (v: unknown) => (v == null ? '' : String(v));
@@ -185,3 +189,45 @@ export const parseSettlement = (v: unknown): Settlement | null => {
   const b = obj(v);
   return b.masked ? { bank: str(b.bank), masked: str(b.masked), name: str(b.name), activeFrom: time(b.active_from) ?? 0, addedAt: time(b.added_at) ?? 0 } : null;
 };
+
+// ---------- step 24: standing, streaks, penalties, disputes, support ----------
+export interface Standing {
+  userId: string; firstName: string; streak: number; best: number; lates: number; unpaid: Minor; onNotice: boolean;
+  blocked: boolean; leaving: boolean; graceDays: number; lateLimit: number;
+}
+export const parseStanding = (v: unknown): Standing[] => rows(v).map((r) => ({
+  userId: str(r.user_id), firstName: str(r.first_name), streak: num(r.streak), best: num(r.best), lates: num(r.lates),
+  unpaid: num(r.unpaid_minor), onNotice: r.on_notice === true, blocked: r.blocked === true, leaving: r.leaving === true,
+  graceDays: num(r.grace_days), lateLimit: num(r.late_limit),
+}));
+
+export interface Penalty { id: string; memberId: string; firstName: string; turn: number; amount: Minor; currency: string; status: 'unpaid' | 'paid' | 'waived'; at: number }
+export const parsePenalties = (v: unknown): Penalty[] => rows(v).map((r) => ({
+  id: str(r.id), memberId: str(r.member_id), firstName: str(r.first_name), turn: num(r.turn), amount: num(r.amount_minor),
+  currency: str(r.currency), status: str(r.status) as Penalty['status'], at: time(r.created_at) ?? 0,
+}));
+
+export interface Streak { chamaId: string; chamaName: string; streak: number; best: number; onNotice: boolean }
+export const parseStreaks = (v: unknown): Streak[] => rows(v).map((r) => ({
+  chamaId: str(r.chama_id), chamaName: str(r.chama_name), streak: num(r.streak), best: num(r.best), onNotice: r.on_notice === true,
+}));
+
+export interface Dispute { id: string; raisedBy: string; raisedFirst: string; reason: string; status: 'open' | 'resolved'; resolution: string; at: number; what: 'payout' | 'payment'; amount: Minor }
+export const parseDisputes = (v: unknown): Dispute[] => rows(v).map((r) => ({
+  id: str(r.id), raisedBy: str(r.raised_by), raisedFirst: str(r.raised_first), reason: str(r.reason), status: str(r.status) as Dispute['status'],
+  resolution: str(r.resolution), at: time(r.created_at) ?? 0, what: str(r.what) as Dispute['what'], amount: num(r.amount_minor),
+}));
+
+export interface SupportItem { ref: string; category: string; priority: string; status: string; message: string; at: number }
+export const parseSupport = (v: unknown): SupportItem[] => rows(v).map((r) => ({
+  ref: str(r.ref), category: str(r.category), priority: str(r.priority), status: str(r.status), message: str(r.message), at: time(r.created_at) ?? 0,
+}));
+
+/** Badges for an on-time streak: earned at 1, 3, 6 and 12 turns. */
+export const BADGES = [[1, 'b1'], [3, 'b3'], [6, 'b6'], [12, 'b12']] as const;
+export function badgeFor(best: number): { key: (typeof BADGES)[number][1] | null; next: (typeof BADGES)[number] | null } {
+  let key: (typeof BADGES)[number][1] | null = null;
+  for (const [n, k] of BADGES) if (best >= n) key = k;
+  const next = BADGES.find(([n]) => best < n) ?? null;
+  return { key, next };
+}

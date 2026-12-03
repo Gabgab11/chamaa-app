@@ -16,16 +16,34 @@ import { PayoutAccounts } from '../features/payacct/PayoutAccounts';
 import { Treasurer } from '../features/treasurer/Treasurer';
 import { PayScreen } from '../features/pay/PayScreen';
 import { BottomNav } from '../features/shell/BottomNav';
-import { MeScreen, Placeholder } from '../features/shell/Placeholder';
+import { MeScreen } from '../features/shell/Placeholder';
+import { StatementScreen } from '../features/statement/Statement';
 import { Toast } from '../components/Toast';
 import { Splash } from '../features/shell/Splash';
+import { HelpScreen } from '../features/help/Help';
+import { TermsGate, TermsScreen } from '../features/legal/Legal';
+import { leaveGuest } from '../data';
 import { useApp } from './app-state';
 import { useNav } from './nav';
 
 const WITH_NAV = new Set(['home', 'chamas', 'goals', 'me']);
+// Guests can look around; these need an account.
+const GUEST_BLOCKED = new Set(['create', 'pay', 'invite', 'verify', 'payacct', 'stmt', 'treasurer', 'chama']);
+
+function GuestPrompt() {
+  const { t } = useApp();
+  return (
+    <main className="screen gate">
+      <h1 className="disp h1">{t.guestT}</h1>
+      <p className="muted lead">{t.guestS}</p>
+      <button type="button" className="btn btn-pri" onClick={() => leaveGuest('#signup')}>{t.create}</button>
+      <button type="button" className="btn btn-sec" onClick={() => leaveGuest('#login')}>{t.login}</button>
+    </main>
+  );
+}
 
 export function App() {
-  const { t, user } = useApp();
+  const { t, user, backend } = useApp();
   const nav = useNav();
   const [invite, setInvite] = useState(false);
   // A notification tapped while the app is open: go to Home, which opens the bell.
@@ -43,7 +61,8 @@ export function App() {
   // Signed-out people can only see the sign-in screens, and signed-in people skip them.
   const authRoutes = ['welcome', 'signup', 'login', 'forgot'];
   let r = nav.route;
-  if (!user && !authRoutes.includes(r)) r = 'welcome';
+  const openRoutes = ['terms', 'privacy'];
+  if (!user && !authRoutes.includes(r) && !openRoutes.includes(r)) r = 'welcome';
   if (user && authRoutes.includes(r)) r = 'home';
 
   let screen;
@@ -64,12 +83,18 @@ export function App() {
     case 'verify': screen = <Verify />; break;
     case 'newpw': screen = <NewPassword />; break;
     case 'invite': screen = <InviteScreen />; break;
-    case 'stmt': screen = <Placeholder title={t.qa[3]} />; break;
+    case 'stmt': screen = <StatementScreen />; break;
+    case 'help': screen = <HelpScreen />; break;
+    case 'terms': screen = <TermsScreen which="terms" />; break;
+    case 'privacy': screen = <TermsScreen which="privacy" />; break;
   }
 
   return (
     <div className="app">
-      {screen}
+      {backend.mode === 'guest' ? (
+        <div className="guest-bar" role="note"><span className="grow">{t.guestBar}</span><button type="button" onClick={() => leaveGuest('#signup')}>{t.create}</button></div>
+      ) : null}
+      {backend.mode === 'guest' && GUEST_BLOCKED.has(r) ? <GuestPrompt /> : user ? <TermsGate>{screen}</TermsGate> : screen}
       {user && WITH_NAV.has(r) ? <BottomNav /> : null}
       <Toast />
       {intro ? <Splash onDone={() => { try { sessionStorage.setItem('chamaa-intro', '1'); } catch { /* ignore */ } setIntro(false); }} /> : null}

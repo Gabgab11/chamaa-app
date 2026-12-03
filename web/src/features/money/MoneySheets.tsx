@@ -13,6 +13,14 @@ const FREQS: Frequency[] = ['weekly', 'fortnightly', 'monthly'];
 const APPROVALS: Approval[] = ['auto', 'one', 'two'];
 const left = (d: Due) => Math.max(0, d.owed - d.paid);
 
+/** A date n working days (Monday to Friday) after the given yyyy-mm-dd date. */
+export function workingDaysAfter(day: string, n: number): Date {
+  const d = new Date(`${day}T12:00:00`);
+  let left = n;
+  while (left > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) left--; }
+  return d;
+}
+
 /** Treasurer or chair records a payment they saw arrive. Never more than what's left to pay. */
 export function RecordSheet({ open, onClose, cycle, currency, onDone, initial }: {
   open: boolean; onClose: () => void; cycle: CycleStatus; currency: string; onDone: () => void; initial?: string;
@@ -112,6 +120,7 @@ export function StartSheet({ open, onClose, chama, firstOfRound, recipient, pot,
           ? fill(t.stFirstS, { n: count, a: m.own(each, chama.currency), b: m.own(pot, chama.currency) })
           : fill(t.stS, { a: m.own(each, chama.currency), n: recipient, b: m.own(pot, chama.currency) })}</p>
         <Field label={t.stDue} type="date" value={due} min={plus(1)} onChange={(e) => { setDue(e.target.value); setErr(''); }} />
+        {due ? <p className="muted small">{fill(t.stPayoutHint, { d: workingDaysAfter(due, 3).toLocaleDateString(m.locale, { weekday: 'short', day: 'numeric', month: 'short' }) })}</p> : null}
         {err ? <p className="err" role="alert">{err}</p> : null}
         <button type="submit" className="btn btn-pri" disabled={busy}>{t.stBtn}</button>
       </form>
@@ -276,8 +285,8 @@ export function RoleSheet({ open, onClose, chamaId, member, onDone }: {
 }
 
 /** Short note, e.g. how a money alert was resolved. */
-export function NoteSheet({ open, onClose, title, label, onSave }: {
-  open: boolean; onClose: () => void; title: string; label: string; onSave: (note: string) => Promise<boolean>;
+export function NoteSheet({ open, onClose, title, label, onSave, yes, text, min = 3 }: {
+  open: boolean; onClose: () => void; title: string; label: string; onSave: (note: string) => Promise<boolean>; yes?: string; text?: string; min?: number;
 }) {
   const { t } = useApp();
   const [note, setNote] = useState('');
@@ -288,13 +297,14 @@ export function NoteSheet({ open, onClose, title, label, onSave }: {
     <Sheet open={open} onClose={onClose} title={title}>
       <form noValidate onSubmit={async (e) => {
         e.preventDefault();
-        if (note.trim().length < 3) return setErr(t.eNote);
+        if (note.trim().length < min) return setErr(t.eNote);
         setBusy(true); const ok = await onSave(note.trim()); setBusy(false);
         if (ok) onClose(); else setErr(t.eSave);
       }}>
+        {text ? <p className="muted small">{text}</p> : null}
         <Field label={label} value={note} maxLength={200} onChange={(e) => { setNote(e.target.value); setErr(''); }} />
         {err ? <p className="err" role="alert">{err}</p> : null}
-        <button type="submit" className="btn btn-pri" disabled={busy}>{t.trResolve}</button>
+        <button type="submit" className="btn btn-pri" disabled={busy}>{yes ?? t.trResolve}</button>
       </form>
     </Sheet>
   );

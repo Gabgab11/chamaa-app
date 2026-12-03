@@ -139,7 +139,7 @@ async function rpc(fn: string, args: Record<string, unknown> = {}): Promise<Resu
 const rows = (v: unknown): Json[] => (Array.isArray(v) ? (v as Json[]) : []);
 const str = (v: unknown) => (v == null ? '' : String(v));
 const num = (v: unknown) => Number(v) || 0;
-function toMyChama(r: Json): MyChama {
+export function toMyChama(r: Json): MyChama {
   return {
     id: str(r.id), name: str(r.name), code: r.code == null ? null : str(r.code), country: str(r.country), currency: str(r.currency),
     contribution: num(r.contribution_minor), frequency: str(r.frequency) as Frequency, approval: str(r.approval_policy) as Approval,

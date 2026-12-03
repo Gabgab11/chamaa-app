@@ -8,7 +8,7 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: AuthError }
  * until Supabase is connected; the Supabase backend implements the same contract.
  */
 export interface Backend {
-  readonly mode: 'local' | 'supabase';
+  readonly mode: 'local' | 'supabase' | 'guest';
   currentUser(): Promise<Profile | null>;
   signUp(input: SignUpInput): Promise<Result<{ email: string }>>;
   resendVerification(email: string): Promise<Result<null>>;
@@ -42,4 +42,4 @@ export interface Backend {
   api(path: ApiPath, body?: Record<string, unknown>): Promise<Result<{ status: number; body: Record<string, unknown> }>>;
 }
 
-export type ApiPath = '/api/pay/banks' | '/api/pay/account' | '/api/pay/start' | '/api/pay/status';
+export type ApiPath = '/api/pay/banks' | '/api/pay/account' | '/api/pay/start' | '/api/pay/status' | '/api/pay/settled';

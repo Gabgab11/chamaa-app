@@ -6,8 +6,8 @@ import { Icon } from './Icon';
 export function ThemeButton() {
   const { theme, toggleTheme, t } = useApp();
   return (
-    <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={theme === 'dark' ? t.light : t.dark}>
-      <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+    <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={theme === 'light' ? t.dark : t.light}>
+      <Icon name={theme === 'light' ? 'moon' : 'sun'} />
     </button>
   );
 }

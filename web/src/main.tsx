@@ -6,7 +6,7 @@ import { NavProvider, type Route } from './app/nav';
 import { makeBackend } from './data';
 import { takeAuthRedirect } from './data/supabaseBackend';
 import { readString } from './lib/storage';
-import { strings } from './lib/i18n';
+import { isLang, strings } from './lib/i18n';
 import { savePendingJoin } from './features/chamas/useMyChamas';
 import { relink } from './lib/pushClient';
 import { takePayReturn } from './features/pay/PayScreen';
@@ -26,7 +26,7 @@ async function start() {
   if (q.get('open') === 'bell') {
     try { sessionStorage.setItem('mc-open-bell', '1'); history.replaceState(null, '', location.pathname); } catch { /* ignore */ }
   }
-  if (user) void relink(backend);
+  if (user && backend.mode === 'supabase') void relink(backend);
   // Back from Paystack's payment page.
   const fromPay = takePayReturn(q);
   if (fromPay) { try { history.replaceState(null, '', location.pathname); } catch { /* ignore */ } }
@@ -37,11 +37,14 @@ async function start() {
     savePendingJoin(joinMatch[1]);
     try { history.replaceState(null, '', '/'); } catch { /* ignore */ }
   }
+  const doc = q.get('doc');
+  if (doc === 'terms' || doc === 'privacy') { try { history.replaceState(null, '', location.pathname); } catch { /* ignore */ } }
   const hash = location.hash.slice(1);
-  const initial: Route = user
+  const initial: Route = doc === 'terms' || doc === 'privacy' ? doc : user
     ? link === 'recovery' ? 'newpw' : fromKyc ? 'verify' : fromPay ? 'pay' : joinMatch ? 'chamas' : 'home'
     : hash === 'signup' || hash === 'login' ? hash : link ? 'login' : joinMatch ? 'signup' : 'welcome';
-  const t = strings(readString('chamaa-lang') === 'sw' ? 'sw' : 'en');
+  const lv = readString('chamaa-lang');
+  const t = strings(isLang(lv) ? lv : 'en');
   const toast = link === 'error' ? t.linkBad : link === 'confirmed' ? (user ? t.emailOk : t.emailOkLogin) : '';
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

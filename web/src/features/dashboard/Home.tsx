@@ -7,6 +7,7 @@ import { ThemeButton } from '../../components/TopBar';
 import { country } from '../../lib/countries';
 import { fill } from '../../lib/i18n';
 import { BalanceCard } from './BalanceCard';
+import { StreaksCard } from '../standing/Standing';
 import { useMoney } from './money';
 import { Notifications } from './Notifications';
 import { useKyc } from '../kyc/useKyc';
@@ -112,6 +113,8 @@ export function Home() {
       ) : (
         <section className="card"><b>✓ {t.allPaid}</b><p className="muted small">{t.allPaidS}</p></section>
       )}
+
+      <StreaksCard />
 
       {goal ? (
         <button type="button" className="goal" onClick={() => nav.go('goals')}>

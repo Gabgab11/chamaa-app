@@ -15,6 +15,8 @@ import { GroupAccount } from '../pay/GroupAccount';
 import { useChamaMoney } from '../money/useChamaMoney';
 import type { GoalItem } from '../../data/money';
 import { initialsOf, isOfficial } from './useMyChamas';
+import { LateRulesCard, PenaltiesCard, StandingCard, useStanding } from '../standing/Standing';
+import { DisputesCard, useDisputes } from '../disputes/Disputes';
 
 /** One chama: its members, join requests (treasurer and chair) and invites. */
 export function ChamaPage() {
@@ -31,6 +33,8 @@ export function ChamaPage() {
   const active = !!chama && chama.state === 'active';
   const { data: money, reload: reloadMoney } = useChamaMoney(id, active);
   const goals = useGoals();
+  const standing = useStanding(id, active);
+  const disputes = useDisputes(id, active);
 
   const load = useCallback(async () => {
     if (!id) { setChama(null); return; }
@@ -64,7 +68,7 @@ export function ChamaPage() {
   const official = isOfficial(chama);
   const roundRunning = !!money?.schedule.length && money.schedule[0].status !== 'planned';
   const chamaGoals = (goals.list ?? []).filter((g) => g.chamaId === chama.id);
-  const refreshAll = () => { void load(); void reloadMoney(); };
+  const refreshAll = () => { void load(); void reloadMoney(); void standing.reload(); void disputes.reload(); };
   const members = roster.filter((r) => r.state === 'active' || r.state === 'suspended');
   const waiting = roster.filter((r) => r.state === 'invited');
   const sub = `${chama.members === 1 ? t.memberN : fill(t.membersN, { n: chama.members })} · ${m.own(chama.contribution, chama.currency)} ${t.perFreq[chama.frequency]}`;
@@ -117,7 +121,17 @@ export function ChamaPage() {
       {chamaGoals.length ? chamaGoals.map((g) => <GoalRow key={g.id} g={g} onOpen={setGoalOpen} />)
         : <section className="card"><p className="muted small">{t.glGroupNone}</p></section>}
 
+      {money ? (
+        <StandingCard chama={chama} rows={standing.rows} official={official}
+          openCycle={money.cycle && !money.cycle.closed ? money.cycle.id : null}
+          owing={new Set((money.cycle && !money.cycle.closed ? money.cycle.dues : []).filter((d) => d.paid < d.owed).map((d) => d.userId))}
+          onChanged={refreshAll} />
+      ) : null}
+      <PenaltiesCard penalties={standing.penalties} official={official} onChanged={refreshAll} />
+      <DisputesCard currency={chama.currency} official={official} list={disputes.list} reload={refreshAll} />
+
       <RulesCard chama={chama} penalty={chama.penalty} official={official} onEdit={() => setSheet('rules')} />
+      <LateRulesCard chama={chama} rows={standing.rows} official={official} onChanged={refreshAll} />
       {active ? <GroupAccount chama={chama} official={official} /> : null}
 
       <div className="sec"><span>{t.cmMembers}</span><span className="muted small">{members.length}</span></div>

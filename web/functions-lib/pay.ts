@@ -21,7 +21,7 @@ export async function userFrom(request: Request, env: PayEnv): Promise<{ id: str
   return u && typeof u.id === 'string' && UUID.test(u.id) && typeof u.email === 'string' ? { id: u.id, email: u.email } : null;
 }
 
-type ServerFn = 'pay_can_set_account' | 'pay_save_account' | 'pay_open' | 'pay_settle' | 'pay_failed';
+type ServerFn = 'pay_can_set_account' | 'pay_save_account' | 'pay_open' | 'pay_settle' | 'pay_failed' | 'pay_unsettled' | 'pay_mark_settled';
 export async function srv<T = unknown>(env: PayEnv, fn: ServerFn, args: Record<string, unknown>): Promise<T> {
   const r = await fetch(`${sb(env)}/rest/v1/rpc/${fn}`, {
     method: 'POST', headers: { apikey: env.SUPABASE_SECRET_KEY!, 'content-type': 'application/json' }, body: JSON.stringify(args),

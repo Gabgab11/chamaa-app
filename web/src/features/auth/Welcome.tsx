@@ -2,6 +2,8 @@ import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { ThemeButton } from '../../components/TopBar';
 import { LogoStacked } from '../../components/Logo';
+import { LANGS } from '../../lib/i18n';
+import { enterGuest } from '../../data';
 
 export function Welcome({ onInvite }: { onInvite: () => void }) {
   const { t, lang, setLang } = useApp();
@@ -18,9 +20,9 @@ export function Welcome({ onInvite }: { onInvite: () => void }) {
         <button type="button" className="btn btn-pri" onClick={() => nav.go('signup')}>{t.create}</button>
         <button type="button" className="btn btn-sec" onClick={() => nav.go('login')}>{t.login}</button>
         <button type="button" className="link" onClick={onInvite}>{t.inv}</button>
-        <div className="seg" role="group" aria-label="Language">
-          <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>
-          <button type="button" aria-pressed={lang === 'sw'} onClick={() => setLang('sw')}>Kiswahili</button>
+        <button type="button" className="link" onClick={enterGuest}>{t.guestBtn}</button>
+        <div className="langs" role="group" aria-label={t.langT}>
+          {LANGS.map(([k, name]) => <button type="button" key={k} aria-pressed={lang === k} onClick={() => setLang(k)}>{name}</button>)}
         </div>
       </div>
     </main>

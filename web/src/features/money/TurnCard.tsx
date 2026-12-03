@@ -7,9 +7,11 @@ import type { MyChama } from '../../data/types';
 import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
 import { initialsOf } from '../chamas/useMyChamas';
-import { ConfirmSheet, RecordSheet, SendSheet, StartSheet } from './MoneySheets';
+import { ConfirmSheet, NoteSheet, RecordSheet, SendSheet, StartSheet } from './MoneySheets';
+import { ReportSheet } from '../disputes/Disputes';
 import type { ChamaMoney } from './useChamaMoney';
 
+const REPORTABLE: PayoutState[] = ['awaiting_authorisation', 'authorised', 'awaiting_recipient'];
 const BEFORE_APPROVAL: PayoutState[] = ['scheduled', 'eligibility_check', 'awaiting_contributions', 'awaiting_settlement', 'reconciliation'];
 
 /** The open turn: who pays what, who has paid, and where the payout stands. Or how to open the next one. */
@@ -17,7 +19,9 @@ export function TurnCard({ chama, money, official, reload }: { chama: MyChama; m
   const { t, backend, user, toast } = useApp();
   const nav = useNav();
   const m = useMoney();
-  const [sheet, setSheet] = useState<'record' | 'start' | 'send' | 'received' | 'reverse' | null>(null);
+  const [sheet, setSheet] = useState<'record' | 'start' | 'send' | 'received' | 'reverse' | 'notgot' | 'resume' | null>(null);
+  const [report, setReport] = useState<{ contribution?: string; payout?: string } | null>(null);
+  const [tries, setTries] = useState(0);
   const [recFor, setRecFor] = useState<string | undefined>(undefined);
   const [rev, setRev] = useState<{ id: string; amount: number } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,6 +35,31 @@ export function TurnCard({ chama, money, official, reload }: { chama: MyChama; m
     if (!c || c.recipientId !== me) { setHasAccount(null); return; }
     void backend.rpc('my_payout_accounts').then((r) => setHasAccount(r.ok ? parseAccounts(r.value).length > 0 : null));
   }, [backend, c?.id, c?.recipientId, me]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pState = money.cycle?.payout?.state;
+  const pId = money.cycle?.payout?.id;
+  useEffect(() => {
+    if (!pId || !pState || !['failed', 'under_review', 'awaiting_recipient'].includes(pState)) { setTries(0); return; }
+    void backend.rpc('payout_tries', { p_payout: pId }).then((r) => setTries(r.ok ? Number(r.value) || 0 : 0));
+  }, [backend, pId, pState]);
+
+  async function remind(member: string) {
+    if (!money.cycle) return;
+    const r = await answer(backend, 'remind_member', { p_cycle: money.cycle.id, p_member: member });
+    if (!r.ok) return toast(r.error === 'network' ? t.eNet : t.eSave);
+    toast(r.value === 'sent' ? t.sdReminded : r.value === 'already_today' ? t.sdRemindedAlready : t.sdNothingDue);
+  }
+
+  async function settleCheck() {
+    setBusy(true);
+    toast(t.rdSettleChecking);
+    const r = await backend.api('/api/pay/settled', { chama: chama.id });
+    setBusy(false);
+    if (!r.ok) return toast(r.error === 'network' ? t.eNet : t.eSave);
+    const n = Number(r.value.body.settled) || 0;
+    toast(n ? fill(t.rdSettleN, { n }) : t.rdSettleNone);
+    if (n) reload();
+  }
 
   async function run(fn: 'advance_payout' | 'approve_payout' | 'confirm_payout_received' | 'confirm_cycle_settled', id: string, okMsg?: (v: string) => string) {
     setBusy(true);
@@ -83,6 +112,7 @@ export function TurnCard({ chama, money, official, reload }: { chama: MyChama; m
   };
   const showChecks = p && BEFORE_APPROVAL.includes(p.state) && p.checks.length > 0;
   const live = money.payments.filter((x) => x.status !== 'reversed');
+  const inAppWaiting = live.some((x) => x.status === 'successful' && x.reference.startsWith('MC-'));
 
   return (
     <section className="card turn">
@@ -115,6 +145,7 @@ export function TurnCard({ chama, money, official, reload }: { chama: MyChama; m
             <div className="av sm2" aria-hidden="true">{initialsOf(`${d.firstName} ${d.lastName}`)}</div>
             <div className="grow"><b>{d.firstName}</b>{d.userId === me ? <span className="muted small"> ({t.you})</span> : null}
               <div className="muted small">{m.own(d.paid, cur)} / {m.own(d.owed, cur)}</div></div>
+            {official && d.paid < d.owed && d.userId !== me ? <button type="button" className="btn-sm sec" onClick={() => void remind(d.userId)}>{t.rdRemind}</button> : null}
             {official && d.paid < d.owed ? <button type="button" className="btn-sm sec" onClick={() => { setRecFor(d.userId); setSheet('record'); }}>{t.rdRecord}</button> : null}
             <span className={`pill due-${d.status}`}>{t.dueSt[d.status]}</span>
           </div>
@@ -132,6 +163,7 @@ export function TurnCard({ chama, money, official, reload }: { chama: MyChama; m
 
       <div className="turn-acts">
         {official && anyOwing ? <button type="button" className="btn btn-pri sm" onClick={() => { setRecFor(undefined); setSheet('record'); }}>{t.rdRecord}</button> : null}
+        {official && inAppWaiting ? <button type="button" className="btn btn-sec sm" disabled={busy} onClick={() => void settleCheck()}>{t.rdSettleCheck}</button> : null}
         {official && anyUnsettled ? (
           <button type="button" className="btn btn-sec sm" disabled={busy}
             onClick={() => void run('confirm_cycle_settled', c.id, (v) => (Number(v) ? fill(t.rdConfirmedN, { n: v }) : t.rdNothing))}>{t.rdConfirmAll}</button>
@@ -146,9 +178,26 @@ export function TurnCard({ chama, money, official, reload }: { chama: MyChama; m
         ) : null}
         {p && p.state === 'authorised' && official ? <button type="button" className="btn btn-pri sm" onClick={() => setSheet('send')}>{t.poSend}</button> : null}
         {p && p.state === 'awaiting_recipient' ? (
-          isRecipient ? <button type="button" className="btn btn-pri sm" onClick={() => setSheet('received')}>{t.poReceived}</button>
-            : <p className="muted small">{fill(t.poWait, { n: c.recipientFirst })}</p>
+          isRecipient ? (
+            <>
+              <button type="button" className="btn btn-pri sm" onClick={() => setSheet('received')}>{t.poReceived}</button>
+              <button type="button" className="btn btn-sec sm" onClick={() => setSheet('notgot')}>{t.poNotGot}</button>
+            </>
+          ) : <p className="muted small">{fill(t.poWait, { n: c.recipientFirst })}</p>
         ) : null}
+        {p && p.state === 'failed' ? (
+          <>
+            <p className="muted small">{fill(t.poAttempt, { a: tries })}</p>
+            {official ? <button type="button" className="btn btn-pri sm" onClick={() => setSheet('send')}>{t.poSendAgain}</button> : null}
+          </>
+        ) : null}
+        {p && p.state === 'under_review' ? (
+          <>
+            <p className="muted small">{tries >= 3 ? t.poReview : stateText}</p>
+            {official && tries >= 3 ? <button type="button" className="btn btn-sec sm" onClick={() => setSheet('resume')}>{t.poResume}</button> : null}
+          </>
+        ) : null}
+        {p && REPORTABLE.includes(p.state) ? <button type="button" className="link inline small" onClick={() => setReport({ payout: p.id })}>{t.dpReport}</button> : null}
       </div>
 
       <details className="pays">
@@ -159,6 +208,7 @@ export function TurnCard({ chama, money, official, reload }: { chama: MyChama; m
               <div className="muted small">{t.methods[x.method as keyof typeof t.methods] ?? x.method} · {x.reference} · {fill(t.rdBy, { n: x.recordedBy })}</div></div>
             {official && x.status !== 'reversed' && p && BEFORE_APPROVAL.concat('awaiting_authorisation').includes(p.state)
               ? <button type="button" className="btn-sm sec" onClick={() => { setRev({ id: x.id, amount: x.amount }); setSheet('reverse'); }}>{t.rdReverse}</button> : null}
+            {x.status !== 'reversed' ? <button type="button" className="btn-sm sec" aria-label={t.dpReport} title={t.dpReport} onClick={() => setReport({ contribution: x.id })}>⚑</button> : null}
           </div>
         ))}
       </details>
@@ -169,6 +219,23 @@ export function TurnCard({ chama, money, official, reload }: { chama: MyChama; m
         <ConfirmSheet open={sheet === 'received'} onClose={() => setSheet(null)} title={fill(t.poReceivedT, { a: m.own(p.net, cur) })} text={t.poReceivedS} yes={t.poReceived}
           onYes={async () => { if (await run('confirm_payout_received', p.id, () => t.poDone)) setSheet(null); }} />
       ) : null}
+      {p ? (
+        <NoteSheet open={sheet === 'notgot'} onClose={() => setSheet(null)} title={t.poNotGotT} text={t.poNotGotS} label={t.poNotGotL} yes={t.poNotGotBtn} min={0}
+          onSave={async (note) => {
+            const r = await answer(backend, 'payout_not_received', { p_payout: p.id, p_note: note });
+            if (!r.ok) return false;
+            toast(r.value === 'under_review' ? t.poReview : t.poFailedMe); reload(); return true;
+          }} />
+      ) : null}
+      {p ? (
+        <NoteSheet open={sheet === 'resume'} onClose={() => setSheet(null)} title={t.poResume} label={t.poResumeL} yes={t.poResume}
+          onSave={async (note) => {
+            const r = await answer(backend, 'resume_payout', { p_payout: p.id, p_note: note });
+            if (!r.ok) return false;
+            toast(r.value === 'resumed' ? t.poResumed : t.poResumeErr[r.value] ?? t.eSave); reload(); return true;
+          }} />
+      ) : null}
+      <ReportSheet target={report} onClose={() => setReport(null)} chamaId={chama.id} onDone={reload} />
       <ConfirmSheet open={sheet === 'reverse'} onClose={() => setSheet(null)} title={t.rdReverse} danger yes={t.rdReverse}
         text={fill(t.rdReverseQ, { a: rev ? m.own(rev.amount, cur) : '' })}
         onYes={async () => {

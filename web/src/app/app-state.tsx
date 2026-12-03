@@ -3,10 +3,10 @@ import type { Backend } from '../data/backend';
 import type { Dashboard, Profile } from '../data/types';
 import { country } from '../lib/countries';
 import { initialCountry, refreshCountry } from '../lib/geo';
-import { strings, type Lang, type Strings } from '../lib/i18n';
+import { isLang, strings, type Lang, type Strings } from '../lib/i18n';
 import { readString, writeString } from '../lib/storage';
 
-type Theme = 'light' | 'dark';
+export type Theme = 'light' | 'dark' | 'gradient';
 
 interface AppState {
   t: Strings;
@@ -14,6 +14,7 @@ interface AppState {
   setLang: (l: Lang) => void;
   theme: Theme;
   toggleTheme: () => void;
+  setTheme: (m: Theme) => void;
   /** Country whose currency amounts are shown in. */
   displayCountry: string;
   pickedCountry: boolean;
@@ -37,11 +38,12 @@ function systemTheme(): Theme {
 }
 
 export function AppProvider({ backend, initialUser, initialToast = '', children }: { backend: Backend; initialUser: Profile | null; initialToast?: string; children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => (readString('chamaa-lang') === 'sw' ? 'sw' : 'en'));
-  const t = useMemo(() => strings(lang), [lang]);
+  const [lang, setLangState] = useState<Lang>(() => { const v = readString('chamaa-lang'); return isLang(v) ? v : 'en'; });
+  // A guest who tries to do something is asked to create an account.
+  const t = useMemo(() => { const s = strings(lang); return backend.mode === 'guest' ? { ...s, eSave: s.guestOnly, eNet: s.guestOnly } : s; }, [lang, backend.mode]);
   const [theme, setTheme] = useState<Theme>(() => {
     const m = readString('chamaa-mode');
-    return m === 'dark' || m === 'light' ? m : systemTheme();
+    return m === 'dark' || m === 'light' || m === 'gradient' ? m : systemTheme();
   });
   const [geo, setGeo] = useState(initialCountry);
   const [picked, setPicked] = useState<string | null>(() => readString('chamaa-cc'));
@@ -60,7 +62,7 @@ export function AppProvider({ backend, initialUser, initialToast = '', children 
     document.documentElement.dataset.theme = theme;
     document.documentElement.lang = lang;
     const meta = document.querySelectorAll('meta[name="theme-color"]');
-    meta.forEach((m) => m.setAttribute('content', theme === 'dark' ? '#08132B' : '#EEF4FB'));
+    meta.forEach((m) => m.setAttribute('content', theme === 'dark' ? '#08132B' : theme === 'gradient' ? '#0B1B3F' : '#EEF4FB'));
   }, [theme, lang]);
 
   const reloadDashboard = useCallback(async () => {
@@ -81,7 +83,8 @@ export function AppProvider({ backend, initialUser, initialToast = '', children 
     t, lang,
     setLang: (l) => { setLangState(l); writeString('chamaa-lang', l); },
     theme,
-    toggleTheme: () => setTheme((m) => { const n = m === 'dark' ? 'light' : 'dark'; writeString('chamaa-mode', n); return n; }),
+    toggleTheme: () => setTheme((m) => { const n = m === 'light' ? 'dark' : 'light'; writeString('chamaa-mode', n); return n; }),
+    setTheme: (n) => { setTheme(n); writeString('chamaa-mode', n); },
     displayCountry,
     pickedCountry: !!picked,
     setDisplayCountry: (cc) => { setPicked(cc); writeString('chamaa-cc', cc); },

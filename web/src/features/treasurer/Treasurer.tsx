@@ -10,6 +10,8 @@ import { isOfficial } from '../chamas/useMyChamas';
 import { NoteSheet } from '../money/MoneySheets';
 import { TurnCard } from '../money/TurnCard';
 import { useChamaMoney } from '../money/useChamaMoney';
+import { DisputesCard, useDisputes } from '../disputes/Disputes';
+import { PenaltiesCard, useStanding } from '../standing/Standing';
 
 /** Step 21: everything the treasurer or chair needs for one chama, on one screen. */
 export function Treasurer() {
@@ -22,6 +24,8 @@ export function Treasurer() {
   const [resolving, setResolving] = useState<Alert | null>(null);
   const official = !!chama && isOfficial(chama);
   const { data, reload } = useChamaMoney(id, official);
+  const disputes = useDisputes(id, official);
+  const standing = useStanding(id, official);
 
   const load = useCallback(async () => {
     if (!id) { setChama(null); return; }
@@ -31,7 +35,7 @@ export function Treasurer() {
     setOv(o.ok ? parseOverview(o.value) : null);
   }, [backend, id]);
   useEffect(() => { void load(); }, [load]);
-  const refresh = () => { void load(); void reload(); };
+  const refresh = () => { void load(); void reload(); void disputes.reload(); void standing.reload(); };
 
   if (chama === undefined) return <main className="screen" aria-busy="true"><TopBar /></main>;
   if (!chama || !official) {
@@ -87,6 +91,8 @@ export function Treasurer() {
           </section>
         </>
       ) : null}
+      <DisputesCard currency={cur} official list={disputes.list} reload={refresh} />
+      <PenaltiesCard penalties={standing.penalties} official onChanged={refresh} />
       <p className="muted small note">{t.trLive}</p>
       <NoteSheet open={!!resolving} onClose={() => setResolving(null)} title={t.trResolve} label={t.trResolveNote}
         onSave={async (note) => {

@@ -1,3 +1,5 @@
+import { TERMS_AGREED_AT_SIGNUP, TERMS_VERSION } from '../legal/Legal';
+import { writeString } from '../../lib/storage';
 import { useState, type FormEvent } from 'react';
 import { savePendingJoin } from '../chamas/useMyChamas';
 import { useApp } from '../../app/app-state';
@@ -46,6 +48,7 @@ export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (e
     if (!r.ok) return setErr(r.error === 'email_exists' ? t.eExists : r.error === 'captcha' ? t.eCaptcha : r.error === 'rate_limited' ? t.eRate : r.error === 'weak_password' ? t.ePw : r.error === 'network' ? t.eNet : t.eCreds);
     // A chama code typed at sign-up is offered as a join request once they log in.
     if (f.invite.trim()) savePendingJoin(f.invite.trim());
+    writeString(TERMS_AGREED_AT_SIGNUP, TERMS_VERSION);
     setSentTo(r.value.email);
   }
 
@@ -69,7 +72,7 @@ export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (e
         {withInvite ? <Field label={<>{t.invCode} <span className="opt">{t.optional}</span></>} name="invite" autoCapitalize="characters" value={f.invite} onChange={set('invite')} maxLength={20} /> : null}
         <label className="chk">
           <input type="checkbox" name="terms" checked={f.terms} onChange={set('terms')} />
-          <span>{t.terms}</span>
+          <span>{t.terms} · <a className="link inline" href="/?doc=terms" target="_blank" rel="noopener">{t.tmT}</a> · <a className="link inline" href="/?doc=privacy" target="_blank" rel="noopener">{t.pvT}</a></span>
         </label>
         <Captcha action="signup" />
         <FormError msg={err} />

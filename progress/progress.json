@@ -1,7 +1,7 @@
 {
  "project": "MyChamaa",
  "launch": "2027-01-08",
- "updated": "2026-12-01T21:10:00+02:00",
+ "updated": "2026-12-03T21:30:00+03:00",
  "steps": [
   {
    "n": 1,
@@ -250,6 +250,13 @@
   }
  ],
  "news": [
+  {
+   "id": "2026-12-03T21:30:00+03:00",
+   "at": "2026-12-03T21:30:00+03:00",
+   "by": "Marfee",
+   "title": "Your review is in the app: reminders, streaks, late rules, help and more",
+   "body": "Thank you for the review. Members now get reminders 2 days before, the day after and 5 days after the due date (never at night), and treasurers can send one by hand. Paying on time builds a streak with badges. Each chama can set a grace period and late penalties; a member who is late again and again is put on notice, and officials can move their turn to the end or remove them when the rotation ends. A payout that doesn't arrive can be sent again up to 3 times before support reviews it. There is a Help page with the support levels, problem reports, a statement, terms and privacy, French and Portuguese, a gradient look, and guest browsing before sign-up. Paying with M-Pesa or card through Paystack is in test mode while we finish the checks."
+  },
   {
    "id": "2026-12-01T21:10:00+02:00",
    "at": "2026-12-01T21:10:00+02:00",
