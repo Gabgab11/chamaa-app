@@ -127,7 +127,7 @@ export const MAX_FAILS = 3;
 export function isGone(status: number, reason: string): boolean {
   if (status === 404 || status === 410) return true;
   if (status === 400 && /BadWebPushToken|BadDeviceToken/.test(reason)) return true;
-  if (status === 403 && /does not correspond|VapidPkHashMismatch|sender id/i.test(reason)) return true;
+  if ((status === 400 || status === 403) && /does not correspond|VapidPkHashMismatch|sender id/i.test(reason)) return true;
   return false;
 }
 
