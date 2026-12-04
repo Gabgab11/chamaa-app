@@ -5,7 +5,7 @@ import { TopBar } from '../../components/TopBar';
 import { LogoMark } from '../../components/Logo';
 import { fill } from '../../lib/i18n';
 import { readString, remove } from '../../lib/storage';
-import { SUPPORT_EMAIL } from '../help/Help';
+export const SUPPORT_EMAIL = 'support@mychamaa.com';
 
 /** Bump when the terms or the privacy policy change: everyone is asked to accept again. */
 export const TERMS_VERSION = '2026-12-03';

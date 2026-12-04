@@ -40,8 +40,7 @@ export function MeScreen() {
       <section className="card list">
         <button type="button" className="lrow" onClick={() => nav.go('verify')}>{t.kycNav}<span className={`muted small kyc-tag ${kyc.status ?? ''}`}>{kyc.status ? kycLabel[kyc.status] : '…'}</span></button>
         <button type="button" className="lrow" onClick={() => nav.go('payacct')}>{t.paT}<span className="muted">›</span></button>
-        <PhoneRows />
-        <EmailRow />
+        {backend.mode === 'guest' ? null : <><PhoneRows /><EmailRow /></>}
         <button type="button" className="lrow" onClick={() => setPick('lang')}>{t.langT}<span className="val">{LANGS.find(([k]) => k === lang)?.[1]} ›</span></button>
         <button type="button" className="lrow" onClick={() => setPick('look')}>{t.lookT}<span className="val">{t.looks[theme]} ›</span></button>
       </section>

@@ -6,7 +6,7 @@ import { NavProvider, type Route } from './app/nav';
 import { makeBackend } from './data';
 import { takeAuthRedirect } from './data/supabaseBackend';
 import { readString } from './lib/storage';
-import { isLang, strings } from './lib/i18n';
+import { isLang, loadLang, strings } from './lib/i18n';
 import { savePendingJoin } from './features/chamas/useMyChamas';
 import { relink } from './lib/pushClient';
 import { takePayReturn } from './features/pay/PayScreen';
@@ -19,7 +19,8 @@ async function start() {
   // Email links (confirm, reset) arrive with a session in the address; take it before anything else.
   const link = backend.mode === 'supabase' ? await takeAuthRedirect() : null;
   // Resolve the session before first paint so signed-in people land straight on Home.
-  const user = await backend.currentUser();
+  const lv = readString('chamaa-lang');
+  const [user] = await Promise.all([backend.currentUser(), loadLang(isLang(lv) ? lv : 'en')]);
   const q = new URLSearchParams(location.search);
   const fromKyc = q.get('kyc') === 'done';
   // Opened from a phone notification.
@@ -41,9 +42,8 @@ async function start() {
   if (doc === 'terms' || doc === 'privacy') { try { history.replaceState(null, '', location.pathname); } catch { /* ignore */ } }
   const hash = location.hash.slice(1);
   const initial: Route = doc === 'terms' || doc === 'privacy' ? doc : user
-    ? link === 'recovery' ? 'newpw' : fromKyc ? 'verify' : fromPay ? 'pay' : joinMatch ? 'chamas' : 'home'
+    ? link === 'recovery' ? 'newpw' : fromKyc ? 'verify' : fromPay || hash === 'pay' ? 'pay' : joinMatch ? 'chamas' : 'home'
     : hash === 'signup' || hash === 'login' ? hash : link ? 'login' : joinMatch ? 'signup' : 'welcome';
-  const lv = readString('chamaa-lang');
   const t = strings(isLang(lv) ? lv : 'en');
   const toast = link === 'error' ? t.linkBad : link === 'confirmed' ? (user ? t.emailOk : t.emailOkLogin) : '';
   createRoot(document.getElementById('root')!).render(
@@ -58,6 +58,8 @@ async function start() {
 }
 
 void start();
+// The app started fine: a later update may reload once again if needed.
+setTimeout(() => { try { sessionStorage.removeItem('mc-reloaded'); } catch { /* ignore */ } }, 15000);
 
 if ('serviceWorker' in navigator) {
   // A notification tapped while the app is already open.

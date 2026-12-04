@@ -380,7 +380,7 @@ h1, h2, p { margin: 0; }
 .gate-logo { display: flex; justify-content: center; }
 .guest-bar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--lime); color: var(--navy); font-size: 13px; font-weight: 600; }
 .guest-bar .grow { flex: 1; }
-.guest-bar button { background: var(--navy); color: #fff; border-radius: 10px; padding: 6px 10px; font-weight: 700; font-size: 12.5px; }
+.guest-bar button { background: var(--navy); color: #fff; border-radius: 10px; padding: 9px 12px; min-height: 38px; font-weight: 700; font-size: 13px; }
 .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .langs button { border: 1px solid var(--line); border-radius: var(--r-btn); padding: 10px; background: var(--surface); color: var(--text); font-weight: 600; }
 .langs button[aria-pressed='true'] { border-color: var(--pri); box-shadow: inset 0 0 0 1px var(--pri); }
@@ -414,3 +414,6 @@ section.card.tiles2 { margin-top: 0; }
   .screen { padding: 0 !important; max-width: none; }
   .card { box-shadow: none !important; border: 1px solid #D9E1EE; break-inside: avoid; }
 }
+/* bigger touch area for small controls, without changing how they look */
+.switch::before, .curchip::before { content: ''; position: absolute; inset: -8px -4px; }
+.curchip { position: relative; }

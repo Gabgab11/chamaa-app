@@ -1,8 +1,6 @@
 import { enMoney, swMoney } from './i18n-money';
 import { enMore } from './i18n-more';
 import { swMore } from './i18n-more-sw';
-import { fr } from './i18n-fr';
-import { pt } from './i18n-pt';
 
 // Strings for the screens moved so far. Kiswahili falls back to English where not yet translated.
 const enBase = {
@@ -146,10 +144,17 @@ const sw: Partial<Strings> = {
   of: 'kati ya', by: 'kufikia', next: 'Mchango unaofuata', all: 'Ona zote', pay: 'Lipa',
 };
 
-const table: Record<Lang, Partial<Strings>> = { en, sw: { ...sw, ...swMore }, fr, pt };
+const table: Record<Lang, Partial<Strings> | null> = { en, sw: { ...sw, ...swMore }, fr: null, pt: null };
+
+/** French and Portuguese are downloaded only when someone picks them (keeps the first load small). */
+export async function loadLang(lang: Lang): Promise<void> {
+  if (table[lang]) return;
+  if (lang === 'fr') table.fr = (await import('./i18n-fr')).fr;
+  if (lang === 'pt') table.pt = (await import('./i18n-pt')).pt;
+}
 
 export function strings(lang: Lang): Strings {
-  return { ...en, ...table[lang] } as Strings;
+  return { ...en, ...(table[lang] ?? {}) } as Strings;
 }
 
 export function fill(s: string, vars: Record<string, string | number>): string {

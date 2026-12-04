@@ -1,7 +1,18 @@
-import { useEffect, useState } from 'react';
+import { lazy as reactLazy, Suspense, useEffect, useState, type ComponentType } from 'react';
+
+/** Screens loaded on first use. If the app was updated while open and the old file is gone, reload once. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazy<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
+  return reactLazy(() => load().catch((e: unknown) => {
+    try {
+      if (!sessionStorage.getItem('mc-reloaded')) { sessionStorage.setItem('mc-reloaded', '1'); location.reload(); }
+    } catch { /* ignore */ }
+    throw e;
+  }));
+}
 import { Forgot } from '../features/auth/Forgot';
 import { NewPassword } from '../features/auth/NewPassword';
-import { Verify } from '../features/kyc/Verify';
+const Verify = lazy(() => import('../features/kyc/Verify').then((m) => ({ default: m.Verify })));
 import { useKyc } from '../features/kyc/useKyc';
 import { LogIn } from '../features/auth/LogIn';
 import { SignUp } from '../features/auth/SignUp';
@@ -9,20 +20,20 @@ import { Welcome } from '../features/auth/Welcome';
 import { Home } from '../features/dashboard/Home';
 import { ChamaPage } from '../features/chamas/ChamaPage';
 import { Chamas } from '../features/chamas/Chamas';
-import { CreateChama } from '../features/chamas/CreateChama';
-import { InviteScreen } from '../features/chamas/InviteScreen';
-import { GoalsScreen } from '../features/goals/Goals';
-import { PayoutAccounts } from '../features/payacct/PayoutAccounts';
-import { Treasurer } from '../features/treasurer/Treasurer';
+const CreateChama = lazy(() => import('../features/chamas/CreateChama').then((m) => ({ default: m.CreateChama })));
+const InviteScreen = lazy(() => import('../features/chamas/InviteScreen').then((m) => ({ default: m.InviteScreen })));
+const GoalsScreen = lazy(() => import('../features/goals/Goals').then((m) => ({ default: m.GoalsScreen })));
+const PayoutAccounts = lazy(() => import('../features/payacct/PayoutAccounts').then((m) => ({ default: m.PayoutAccounts })));
+const Treasurer = lazy(() => import('../features/treasurer/Treasurer').then((m) => ({ default: m.Treasurer })));
 import { PayScreen } from '../features/pay/PayScreen';
 import { BottomNav } from '../features/shell/BottomNav';
 import { MeScreen } from '../features/shell/Placeholder';
-import { StatementScreen } from '../features/statement/Statement';
-import { ReceiptScreen } from '../features/statement/Receipt';
+const StatementScreen = lazy(() => import('../features/statement/Statement').then((m) => ({ default: m.StatementScreen })));
+const ReceiptScreen = lazy(() => import('../features/statement/Receipt').then((m) => ({ default: m.ReceiptScreen })));
 import { Toast } from '../components/Toast';
 import { TopBar } from '../components/TopBar';
 import { Splash } from '../features/shell/Splash';
-import { HelpScreen } from '../features/help/Help';
+const HelpScreen = lazy(() => import('../features/help/Help').then((m) => ({ default: m.HelpScreen })));
 import { TermsGate, TermsScreen } from '../features/legal/Legal';
 import { leaveGuest } from '../data';
 import { useApp } from './app-state';
@@ -31,6 +42,20 @@ import { useNav } from './nav';
 const WITH_NAV = new Set(['home', 'chamas', 'goals', 'me']);
 // Guests can look around; these need an account.
 const GUEST_BLOCKED = new Set(['create', 'pay', 'invite', 'verify', 'payacct', 'stmt', 'treasurer', 'chama', 'receipt']);
+
+/** After the first screen is up, quietly fetch the other screens so opening them is instant. */
+let prefetched = false;
+function prefetchScreens() {
+  if (prefetched) return;
+  prefetched = true;
+  const go = () => {
+    void import('../features/statement/Statement'); void import('../features/statement/Receipt'); void import('../features/goals/Goals');
+    void import('../features/treasurer/Treasurer'); void import('../features/help/Help'); void import('../features/chamas/CreateChama');
+    void import('../features/chamas/InviteScreen'); void import('../features/kyc/Verify'); void import('../features/payacct/PayoutAccounts');
+  };
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2500);
+}
 
 function GuestPrompt() {
   const { t } = useApp();
@@ -49,6 +74,7 @@ export function App() {
   const { t, user, backend } = useApp();
   const nav = useNav();
   const [invite, setInvite] = useState(false);
+  useEffect(() => { if (user) prefetchScreens(); }, [user]);
   // A notification tapped while the app is open: go to Home, which opens the bell.
   useEffect(() => {
     const go = () => { if (user && nav.route !== 'home') nav.reset('home'); };
@@ -98,7 +124,7 @@ export function App() {
       {backend.mode === 'guest' ? (
         <div className="guest-bar" role="note"><span className="grow">{t.guestBar}</span><button type="button" onClick={() => leaveGuest('#signup')}>{t.create}</button></div>
       ) : null}
-      {backend.mode === 'guest' && GUEST_BLOCKED.has(r) ? <GuestPrompt /> : user ? <TermsGate>{screen}</TermsGate> : screen}
+      {backend.mode === 'guest' && GUEST_BLOCKED.has(r) ? <GuestPrompt /> : user ? <TermsGate><Suspense fallback={<main className="screen" aria-busy="true"><TopBar /></main>}>{screen}</Suspense></TermsGate> : <Suspense fallback={<main className="screen" aria-busy="true" />}>{screen}</Suspense>}
       {user && WITH_NAV.has(r) ? <BottomNav /> : null}
       <Toast />
       {intro ? <Splash onDone={() => { try { sessionStorage.setItem('chamaa-intro', '1'); } catch { /* ignore */ } setIntro(false); }} /> : null}

@@ -3,7 +3,7 @@ import type { Backend } from '../data/backend';
 import type { Dashboard, Profile } from '../data/types';
 import { country } from '../lib/countries';
 import { initialCountry, refreshCountry } from '../lib/geo';
-import { isLang, strings, type Lang, type Strings } from '../lib/i18n';
+import { isLang, loadLang, strings, type Lang, type Strings } from '../lib/i18n';
 import { readString, writeString } from '../lib/storage';
 
 export type Theme = 'light' | 'dark' | 'gradient';
@@ -81,7 +81,7 @@ export function AppProvider({ backend, initialUser, initialToast = '', children 
   const displayCountry = picked || geo;
   const value: AppState = {
     t, lang,
-    setLang: (l) => { setLangState(l); writeString('chamaa-lang', l); },
+    setLang: (l) => { writeString('chamaa-lang', l); void loadLang(l).then(() => setLangState(l)); },
     theme,
     toggleTheme: () => setTheme((m) => { const n = m === 'light' ? 'dark' : 'light'; writeString('chamaa-mode', n); return n; }),
     setTheme: (n) => { setTheme(n); writeString('chamaa-mode', n); },

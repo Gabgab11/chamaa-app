@@ -7,7 +7,7 @@ import { fill } from '../../lib/i18n';
 import { useMyChamas } from '../chamas/useMyChamas';
 
 const CATS = ['payment', 'payout', 'account', 'app', 'complaint'] as const;
-export const SUPPORT_EMAIL = 'support@mychamaa.com';
+import { SUPPORT_EMAIL } from '../legal/Legal';
 
 /** Help and support: common questions, how to get help (the escalation levels), and a support request. */
 export function HelpScreen() {
