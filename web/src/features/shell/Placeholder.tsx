@@ -2,7 +2,7 @@ import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
 import { useKyc } from '../kyc/useKyc';
-import { PhoneRows } from '../phone/Phone';
+import { EmailRow, PhoneRows } from '../phone/Phone';
 import { turnOff } from '../../lib/pushClient';
 import { useState } from 'react';
 import { Sheet } from '../../components/Sheet';
@@ -41,6 +41,7 @@ export function MeScreen() {
         <button type="button" className="lrow" onClick={() => nav.go('verify')}>{t.kycNav}<span className={`muted small kyc-tag ${kyc.status ?? ''}`}>{kyc.status ? kycLabel[kyc.status] : '…'}</span></button>
         <button type="button" className="lrow" onClick={() => nav.go('payacct')}>{t.paT}<span className="muted">›</span></button>
         <PhoneRows />
+        <EmailRow />
         <button type="button" className="lrow" onClick={() => setPick('lang')}>{t.langT}<span className="val">{LANGS.find(([k]) => k === lang)?.[1]} ›</span></button>
         <button type="button" className="lrow" onClick={() => setPick('look')}>{t.lookT}<span className="val">{t.looks[theme]} ›</span></button>
       </section>

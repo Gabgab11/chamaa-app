@@ -21,7 +21,7 @@ export type MoneyFn =
   | 'remind_member' | 'settle_penalty' | 'chama_standing' | 'chama_penalties' | 'my_streaks' | 'set_late_rules'
   | 'move_turn_to_end' | 'remove_after_round' | 'payout_not_received' | 'resume_payout' | 'payout_tries'
   | 'raise_dispute' | 'chama_disputes' | 'resolve_dispute' | 'submit_support_request' | 'my_support_requests'
-  | 'accept_terms' | 'my_terms' | 'receipt' | 'my_statement' | 'chama_statement';
+  | 'accept_terms' | 'my_terms' | 'receipt' | 'my_statement' | 'chama_statement' | 'my_email_reminders' | 'set_email_reminders';
 
 type Json = Record<string, unknown>;
 const str = (v: unknown) => (v == null ? '' : String(v));

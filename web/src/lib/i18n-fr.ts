@@ -287,6 +287,7 @@ export const fr: Partial<Strings> = {
   smKinds: { payment: 'Cotisation', payout: 'Versement reçu', penalty: 'Pénalité de retard', goal: 'Objectif du groupe' }, smEmpty: 'Rien sur cette période.',
   smChamaT: 'Relevé de {n}', smChamaS: 'Chaque paiement et versement de ce chama, depuis les registres. Touchez une ligne pour son reçu.',
   smInChama: 'Encaissé', smOutChama: 'Versé', smPayoutTo: 'Versement à {n}', smOpen: 'Relevé du chama', rpView: 'Voir le reçu',
+  emT: 'Rappels par e-mail', emS: 'Les rappels de paiement aussi par e-mail, depuis hello@mychamaa.com.', emOn: 'Rappels par e-mail activés.', emOff: "Rappels par e-mail désactivés. Vous les voyez toujours dans l'application.",
   guestBtn: 'Continuer en tant qu’invité', guestBar: 'Vous naviguez en tant qu’invité', guestOnly: 'Créez un compte pour faire cela.',
   guestT: 'Créez un compte pour continuer', guestS: "Les invités peuvent regarder. Pour créer ou rejoindre un chama, payer ou épargner, créez un compte gratuit. Cela prend une minute.",
   lookT: 'Apparence', looks: { light: 'Clair', dark: 'Sombre', gradient: 'Dégradé' }, langT: 'Langue', helpNav: 'Aide et support',

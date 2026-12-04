@@ -78,6 +78,7 @@ export const enMore = {
   smKinds: { payment: 'Contribution', payout: 'Payout received', penalty: 'Late penalty', goal: 'Group goal' }, smEmpty: 'Nothing in this period.',
   smChamaT: '{n} statement', smChamaS: 'Every payment and payout in this chama, from the records. Tap a line for its receipt.',
   smInChama: 'Paid in', smOutChama: 'Paid out', smPayoutTo: 'Payout to {n}', smOpen: 'Chama statement', rpView: 'View receipt',
+  emT: 'Reminder emails', emS: 'Payment reminders by email too, from hello@mychamaa.com.', emOn: 'Reminder emails on.', emOff: 'Reminder emails off. You still see reminders in the app.',
   // guest
   guestBtn: 'Continue as a guest', guestBar: "You're browsing as a guest", guestOnly: 'Create an account to do this.',
   guestT: 'Create an account to continue', guestS: 'Guests can look around. To create or join a chama, pay, or save, create a free account. It takes a minute.',

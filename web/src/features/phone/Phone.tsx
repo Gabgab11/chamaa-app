@@ -124,3 +124,28 @@ export function PhoneNudge({ hasChama }: { hasChama: boolean }) {
     </section>
   );
 }
+
+/** Me: payment reminder emails on or off. */
+export function EmailRow() {
+  const { t, backend, toast, user } = useApp();
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!user || backend.mode !== 'supabase') return;
+    void backend.rpc('my_email_reminders').then((r) => setOn(r.ok ? r.value !== false : null));
+  }, [backend, user]);
+  if (on === null) return null;
+  return (
+    <div className="lrow nt-row">
+      <span className="grow"><span>{t.emT}</span><span className="muted small nt-note">{t.emS}</span></span>
+      <button type="button" role="switch" aria-checked={on} aria-label={t.emT} className={`switch ${on ? 'on' : ''}`} disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          const r = await backend.rpc('set_email_reminders', { p_on: !on });
+          setBusy(false);
+          if (!r.ok) return toast(t.eSave);
+          setOn(!on); toast(!on ? t.emOn : t.emOff);
+        }}><i /></button>
+    </div>
+  );
+}

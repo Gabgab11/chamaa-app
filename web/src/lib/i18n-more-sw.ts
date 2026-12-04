@@ -68,6 +68,7 @@ export const swMore: Partial<MoreStrings> = {
   smKinds: { payment: 'Mchango', payout: 'Malipo ya zamu uliyopokea', penalty: 'Faini ya kuchelewa', goal: 'Lengo la kikundi' }, smEmpty: 'Hakuna kitu katika kipindi hiki.',
   smChamaT: 'Taarifa ya {n}', smChamaS: 'Kila malipo na malipo ya zamu katika chama hiki, kutoka kwenye rekodi. Gusa mstari kuona risiti yake.',
   smInChama: 'Kilicholipwa', smOutChama: 'Kilicholipwa nje', smPayoutTo: 'Malipo ya zamu kwa {n}', smOpen: 'Taarifa ya chama', rpView: 'Ona risiti',
+  emT: 'Vikumbusho kwa barua pepe', emS: 'Vikumbusho vya malipo pia kwa barua pepe, kutoka hello@mychamaa.com.', emOn: 'Vikumbusho vya barua pepe vimewashwa.', emOff: 'Vikumbusho vya barua pepe vimezimwa. Bado utaviona kwenye programu.',
   guestBtn: 'Endelea kama mgeni', guestBar: 'Unatazama kama mgeni', guestOnly: 'Fungua akaunti ili ufanye hivi.',
   guestT: 'Fungua akaunti ili uendelee', guestS: 'Wageni wanaweza kutazama. Ili kuunda au kujiunga na chama, kulipa au kuweka akiba, fungua akaunti bila malipo. Inachukua dakika moja.',
   lookT: 'Mwonekano', looks: { light: 'Mwanga', dark: 'Giza', gradient: 'Rangi mchanganyiko' }, langT: 'Lugha', helpNav: 'Msaada',
