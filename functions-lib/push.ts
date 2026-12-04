@@ -99,18 +99,36 @@ export async function broadcast(env: Env & { PUSH_SUBS: KV }): Promise<Broadcast
     for (const k of page.keys) {
       const raw = await env.PUSH_SUBS.get(k.name);
       if (!raw) continue;
-      const { endpoint } = JSON.parse(raw) as { endpoint: string };
-      try {
-        const { status: st, reason } = await sendPushDetailed(endpoint, env);
-        out.results.push({ host: new URL(endpoint).hostname, status: st, reason });
-        if (st === 404 || st === 410 || (st === 400 && /BadWebPushToken|BadDeviceToken/.test(reason))) { await env.PUSH_SUBS.delete(k.name); out.removed++; }
-        else if (st >= 200 && st < 300) out.sent++;
-        else out.failed++;
-      } catch { out.failed++; }
+      const rec = JSON.parse(raw) as { endpoint: string; at?: number; fails?: number };
+      const { endpoint } = rec;
+      let st = 0, reason = '';
+      try { ({ status: st, reason } = await sendPushDetailed(endpoint, env)); } catch (e) { reason = String(e).slice(0, 120); }
+      out.results.push({ host: new URL(endpoint).hostname, status: st, reason });
+      if (isGone(st, reason)) { await env.PUSH_SUBS.delete(k.name); out.removed++; }
+      else if (st >= 200 && st < 300) {
+        out.sent++;
+        if (rec.fails) await env.PUSH_SUBS.put(k.name, JSON.stringify({ ...rec, fails: 0 }));
+      } else {
+        // A phone that keeps failing (for example one signed up with the old key) is dropped after
+        // MAX_FAILS pings in a row; it signs up again by itself the next time the portal is opened.
+        const fails = (rec.fails || 0) + 1;
+        if (fails >= MAX_FAILS) { await env.PUSH_SUBS.delete(k.name); out.removed++; }
+        else { await env.PUSH_SUBS.put(k.name, JSON.stringify({ ...rec, fails })); out.failed++; }
+      }
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
   return out;
+}
+
+export const MAX_FAILS = 3;
+
+// The push service says this sign-up is gone for good: expired, unsubscribed, or made with an older key.
+export function isGone(status: number, reason: string): boolean {
+  if (status === 404 || status === 410) return true;
+  if (status === 400 && /BadWebPushToken|BadDeviceToken/.test(reason)) return true;
+  if (status === 403 && /does not correspond|VapidPkHashMismatch|sender id/i.test(reason)) return true;
+  return false;
 }
 
 export const LAST_PINGED_KEY = 'meta:last-pinged-news';

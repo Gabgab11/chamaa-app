@@ -24,5 +24,5 @@ export const onRequestPost = async ({ request, env }: Ctx): Promise<Response> =>
   await env.PUSH_SUBS.put(LAST_PINGED_KEY, newest as string);
   if (decision === 'seed') return json({ ok: true, action: 'seed', newest });
   const r = await broadcast({ ...env, PUSH_SUBS: env.PUSH_SUBS });
-  return json({ ok: true, action: 'sent', newest, sent: r.sent, removed: r.removed, failed: r.failed });
+  return json({ ok: true, action: 'sent', newest, sent: r.sent, removed: r.removed, failed: r.failed, results: r.results });
 };
