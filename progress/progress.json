@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-04T21:40:00+02:00",
+  "updated": "2026-12-04T21:55:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -250,6 +250,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-04T21:55:00+02:00",
+      "at": "2026-12-04T21:55:00+02:00",
+      "by": "John",
+      "title": "A clearer progress page",
+      "body": "This page has a fresh look. The top now shows how far along we are, how many days are left until launch and what the team is working on right now. The latest update stays at the top, and you can scroll through every earlier update below it (tap one to read it in full). If your phone alerts stopped, open this page again and tap \"Get updates on this phone\" to switch them back on."
+    },
     {
       "id": "2026-12-04T21:40:00+02:00",
       "at": "2026-12-04T21:40:00+02:00",

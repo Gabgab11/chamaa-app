@@ -7,101 +7,114 @@
 <title>MyChamaa · Progress</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#EEF4FB" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#08132B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#07112A" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/progress/manifest.webmanifest">
 <link rel="icon" href="/progress/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/progress/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MC Progress">
 <style>
-:root{color-scheme:light dark;--bg:#EEF4FB;--card:#fff;--text:#0B1B3F;--muted:#50607D;--line:#DCE6F2;--blue:#2F6BFF;--lime:#C6F432;--navy:#0B1B3F}
-@media(prefers-color-scheme:dark){:root{--bg:#08132B;--card:#0F1E3D;--text:#EEF4FF;--muted:#A9B8D3;--line:#22365C;--blue:#5B8CFF}}
+:root{color-scheme:light dark;--bg:#EEF4FB;--card:#fff;--text:#0B1B3F;--muted:#5A6A86;--line:#E1E9F4;--soft:#F5F8FD;--blue:#2F6BFF;--lime:#C6F432;--navy:#0B1B3F;--coral:#FF8B6B;--shadow:0 1px 2px rgba(11,27,63,.04),0 6px 20px rgba(11,27,63,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#07112A;--card:#0E1C3A;--text:#EEF4FF;--muted:#A3B3CF;--line:#1E3157;--soft:#12234A;--blue:#6A97FF;--shadow:none}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 40px)}
-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;overflow:hidden}
-h1{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.2}
-.by{font-size:12.5px;color:var(--muted)}
-.hero{background:var(--navy);color:#fff;border-radius:16px;padding:18px;margin-bottom:12px}
-@media(prefers-color-scheme:dark){.hero{background:#13306B}}
-.hero .k{font-size:13px;color:#AFC0DC}.hero .big{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:2px 0 10px}
-.bar{height:10px;border-radius:10px;background:rgba(255,255,255,.16);overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);border-radius:10px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
-.meta{display:flex;justify-content:space-between;font-size:12.5px;color:#AFC0DC;margin-top:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.wrap{max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px)}
 [hidden]{display:none!important}
-.notify>b{display:block;font-size:15px}.notify p{margin:4px 0 12px;font-size:13.5px;color:var(--muted)}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo{flex:none;width:42px;height:42px;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.brand{flex:1;min-width:0}.brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.2}
+.brand .by{font-size:12.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#34C759;animation:p 2s infinite}@keyframes p{50%{opacity:.3}}
+.hero{position:relative;overflow:hidden;background:var(--navy);color:#fff;border-radius:20px;padding:20px;margin-bottom:14px}
+@media(prefers-color-scheme:dark){.hero{background:#122A5E}}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:26px solid rgba(198,244,50,.09)}
+.hero-top{display:flex;align-items:center;gap:18px;position:relative;z-index:1}
+.ring{flex:none;width:96px;height:96px;position:relative}.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:800;letter-spacing:-.03em}
+.ring circle{fill:none;stroke-width:9}.ring .bg{stroke:rgba(255,255,255,.14)}.ring .fg{stroke:var(--lime);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
+.hero h2{margin:0;font-size:19px;letter-spacing:-.02em;line-height:1.25}.hero .sub{font-size:13.5px;color:#B6C6E2;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em}.stat span{font-size:12px;color:#B6C6E2}
+.now{margin-top:14px;position:relative;z-index:1}.now .k{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#B6C6E2;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(198,244,50,.14);color:#E4FBA0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 8px}.sec-h h2{font-size:15px;margin:0;letter-spacing:-.01em}.sec-h span{font-size:12.5px;color:var(--muted)}
 .btn{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;font-family:inherit;cursor:pointer}
-.btn.sec{background:transparent;color:var(--text);border:1px solid var(--line);margin-top:8px}
-.btn:disabled{opacity:.55}
-.ios{font-size:13.5px;color:var(--muted);margin:0;padding-left:20px}.ios li{margin:4px 0}
-.msg{font-size:13px;margin-top:8px;color:var(--muted);min-height:18px}
-h2{font-size:15px;margin:20px 2px 8px}
-.steps{list-style:none;margin:0;padding:0}
-.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}
+.btn.sec{background:transparent;color:var(--text);border:1px solid var(--line);margin-top:8px}.btn:disabled{opacity:.55}
+.big-btn{min-height:54px;font-size:16px}
+.notify{display:block}.notify .nh{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.bell{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.notify b{display:block;font-size:15px}.notify p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.msg{font-size:13px;margin-top:8px;color:var(--muted);min-height:0}.msg:empty{display:none}
+.on-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.on-line .ok{display:flex;align-items:center;gap:8px}.on-line .ok i{width:22px;height:22px;border-radius:50%;background:var(--lime);color:var(--navy);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
+.on-line button{width:auto;min-height:38px;padding:0 14px;font-size:13.5px;margin:0}
+.latest{display:flex;gap:12px;align-items:flex-start}
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff}
+.latest .who{font-size:13px;color:var(--muted)}.latest .who b{color:var(--text)}
+.latest h3{margin:3px 0 4px;font-size:17px;letter-spacing:-.01em;line-height:1.3}.latest p{margin:0;font-size:14.5px;color:var(--muted)}
+.latest time,.tl time{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.fresh{display:inline-block;font-size:10.5px;font-weight:800;background:var(--lime);color:var(--navy);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.tl{list-style:none;margin:0;padding:0}.tl li{position:relative;display:flex;gap:12px;padding:12px 0}.tl li+li{border-top:1px solid var(--line)}
+.tl .av{width:32px;height:32px;font-size:13px}.tl b{font-size:14.5px;display:block;line-height:1.35}.tl p{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.tl time{margin-top:3px}.tl li{cursor:pointer}.tl p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tl li.open p{-webkit-line-clamp:unset;display:block}
+.more{display:block;width:100%;margin-top:6px;background:none;border:0;border-top:1px solid var(--line);padding:12px 0 2px;color:var(--blue);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.team{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.team::-webkit-scrollbar{display:none}
+.mate{flex:1 0 auto;min-width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:14px;background:var(--soft);font-size:13px;font-weight:700}
+.mate .av{width:38px;height:38px;font-size:15px}.mate small{font-weight:600;font-size:11.5px;color:var(--muted)}
+.mate.on{background:color-mix(in srgb,var(--lime) 28%,var(--card));outline:1.5px solid color-mix(in srgb,var(--lime) 70%,transparent)}
+.mate.on small{color:var(--text)}
+.ph{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:13px 0;cursor:pointer;border-bottom:1px solid var(--line)}
+.ph:last-of-type{border-bottom:0}
+.ph .nm{flex:1;font-weight:700;font-size:15px}.ph .ct{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ph .mini{width:72px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}.ph .mini i{display:block;height:100%;background:var(--lime)}
+.ph .chev{color:var(--muted);transition:transform .2s}.ph[aria-expanded=true] .chev{transform:rotate(180deg)}
+.ph-list{list-style:none;margin:0;padding:0 0 6px}
+.step{display:flex;gap:12px;padding:11px 0}.step+.step{border-top:1px dashed var(--line)}
 .dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;border:2px solid var(--line);color:var(--muted)}
 .done .dot{background:var(--lime);border-color:var(--lime);color:var(--navy)}
-.progress .dot{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 18%,transparent)}
-.st b{font-size:15px}.st small{display:block;font-size:13px;color:var(--muted)}
+.progress .dot{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent)}
+.waiting .dot{border-color:var(--coral);color:var(--coral)}
+.st{min-width:0}.st b{font-size:15px}.st small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
-.done .tag{background:color-mix(in srgb,var(--lime) 35%,transparent)}.progress .tag{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue)}.next .tag{background:var(--line);color:var(--muted)}
-.st a{font-size:13px;font-weight:700;color:var(--blue);text-decoration:none}
-.news{list-style:none;margin:0;padding:0}.news li{padding:10px 0;border-bottom:1px solid var(--line)}.news li:last-child{border-bottom:0}
-.news b{font-size:14.5px}.news p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}.news time{font-size:12px;color:var(--muted)}
-.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:18px}
-.live{display:inline-flex;align-items:center;gap:6px}.live:before{content:"";width:8px;height:8px;border-radius:50%;background:#3FBF5A;animation:p 2s infinite}
-@keyframes p{50%{opacity:.35}}
-.waiting .dot{border-color:#FF8B6B;color:#FF8B6B}.waiting .tag{background:color-mix(in srgb,#FF8B6B 22%,transparent);color:#C2410C}
-.phase{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 2px}.phase:first-child{margin-top:2px}
-.ph-count{float:right;font-weight:700;letter-spacing:0;text-transform:none}
-.big-btn{min-height:56px;font-size:16px}
+.done .tag{background:color-mix(in srgb,var(--lime) 40%,transparent)}.progress .tag{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}.next .tag{background:var(--line);color:var(--muted)}.waiting .tag{background:color-mix(in srgb,var(--coral) 22%,transparent);color:#C2410C}
+@media(prefers-color-scheme:dark){.waiting .tag{color:var(--coral)}}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:20px}
 .guide{position:fixed;inset:0;z-index:50;background:rgba(5,14,34,.62);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 16px calc(env(safe-area-inset-bottom) + 70px)}
 .guide-card{width:100%;max-width:420px;background:var(--card);color:var(--text);border-radius:18px;padding:18px;text-align:center}
 .guide-card h3{margin:0 0 6px;font-size:18px}.guide-card ol{text-align:left;margin:10px 0 14px;padding-left:22px;font-size:15px}.guide-card li{margin:6px 0}
 .share-ico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--blue);color:#fff;vertical-align:-7px;margin:0 2px}
-.arrow{width:34px;height:46px;margin-top:12px;animation:bob 1.2s ease-in-out infinite;color:#fff}
-@keyframes bob{50%{transform:translateY(10px)}}
+.arrow{width:34px;height:46px;margin-top:12px;animation:bob 1.2s ease-in-out infinite;color:#fff}@keyframes bob{50%{transform:translateY(10px)}}
 .welcome{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.welcome h2{font-size:24px;margin:16px 0 6px;letter-spacing:-.02em}.welcome p{color:var(--muted);margin:0 0 22px;max-width:320px}
-.welcome .btn{max-width:340px}
-@media(prefers-reduced-motion:reduce){.arrow{animation:none}}
-.latest{display:flex;gap:12px;align-items:flex-start}
-.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff}
-.latest .who{font-size:13px;color:var(--muted)}.latest .who b{color:var(--text)}
-.latest h3{margin:2px 0 2px;font-size:17px;letter-spacing:-.01em}.latest p{margin:0;font-size:14px;color:var(--muted)}
-.latest time{display:block;font-size:12px;color:var(--muted);margin-top:6px}
-.fresh{display:inline-block;font-size:10.5px;font-weight:800;background:var(--lime);color:var(--navy);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
-.calm{text-align:center;color:var(--muted);font-size:14px;padding:6px 0}
-.team{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.team .av{width:34px;height:34px;font-size:13px}
-.team-l{font-size:13px;color:var(--muted);margin-right:auto}
-.stack{display:flex}.stack .av{margin-left:-8px;border:2px solid var(--card)}.stack .av:first-child{margin-left:0}
-.ph{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:12px 0;cursor:pointer;border-bottom:1px solid var(--line)}
-.ph:last-of-type{border-bottom:0}
-.ph .nm{flex:1;font-weight:700;font-size:15px}.ph .ct{font-size:13px;color:var(--muted)}
-.ph .mini{width:70px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}.ph .mini i{display:block;height:100%;background:var(--lime)}
-.ph .chev{transition:transform .2s}.ph[aria-expanded=true] .chev{transform:rotate(180deg)}
-.ph-list{list-style:none;margin:0;padding:0 0 6px}
-.on-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
-.on-line button{width:auto;min-height:40px;padding:0 14px;font-size:13.5px;margin:0}
+.welcome h2{font-size:24px;margin:16px 0 6px;letter-spacing:-.02em}.welcome p{color:var(--muted);margin:0 0 22px;max-width:320px}.welcome .btn{max-width:340px}
+@media(prefers-reduced-motion:reduce){.arrow,.pill:before{animation:none}.ring .fg{transition:none}}
+@media(max-width:380px){.ring{width:82px;height:82px}.ring svg{width:82px;height:82px}.ring b{font-size:21px}.stat b{font-size:17px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><svg width="44" height="44" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="58" fill="#0B1B3F" stroke="transparent" stroke-width="6"/><g transform="translate(-120.90 -131.35) scale(1.9)"><path d="M124 140 A7 7 0 0 1 138 140 A14 14 0 0 1 110 140 A21 21 0 0 1 152 140 A28 28 0 0 1 96 140 A35 35 0 0 1 166 140" fill="none" stroke="#C6F432" stroke-width="9" stroke-linecap="round"/></g></svg></div>
-    <div><h1>MyChamaa · Build progress</h1><div class="by">by Luminary Digital Group · <span class="live">Live</span></div></div>
+    <div class="logo"><svg width="42" height="42" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="58" fill="#0B1B3F"/><g transform="translate(-120.90 -131.35) scale(1.9)"><path d="M124 140 A7 7 0 0 1 138 140 A14 14 0 0 1 110 140 A21 21 0 0 1 152 140 A28 28 0 0 1 96 140 A35 35 0 0 1 166 140" fill="none" stroke="#C6F432" stroke-width="9" stroke-linecap="round"/></g></svg></div>
+    <div class="brand"><h1>MyChamaa</h1><div class="by">Build progress · Luminary Digital Group</div></div>
+    <span class="pill">Live</span>
   </header>
 
   <section class="hero" aria-live="polite">
-    <div class="k">Steps to launch</div>
-    <div class="big" id="pct">–</div>
-    <div class="bar"><i id="bar" style="width:0"></i></div>
-    <div class="meta"><span id="count"></span><span id="launch"></span></div>
+    <div class="hero-top">
+      <div class="ring"><svg width="96" height="96" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="ring" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><b id="pct">–</b></div>
+      <div><h2 id="headline">Building MyChamaa</h2><div class="sub" id="launch"></div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="s-done">–</b><span>steps done</span></div>
+      <div class="stat"><b id="s-prog">–</b><span>in progress</span></div>
+      <div class="stat"><b id="s-days">–</b><span id="s-days-l">days left</span></div>
+    </div>
+    <div class="now" id="now" hidden><div class="k">Working on now</div><div class="chips" id="chips"></div></div>
   </section>
 
   <section class="card notify" id="notify">
-    <b>Get notified of every update</b>
-    <p id="nhint">One tap and your phone will tell you each time a step is finished.</p>
+    <div class="nh"><span class="bell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><div><b>Get notified of every update</b><p id="nhint">One tap and your phone tells you each time a step is finished.</p></div></div>
     <button class="btn big-btn" id="on" type="button">Get updates on this phone</button>
     <button class="btn sec" id="test" type="button" hidden>Send me a test notification</button>
     <div class="msg" id="msg" role="status"></div>
@@ -119,19 +132,23 @@ h2{font-size:15px;margin:20px 2px 8px}
     <svg class="arrow" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 2v38M5 30l12 12 12-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </div>
   <div class="welcome" id="welcome" hidden>
-    <div class="logo" style="width:72px;height:72px;border-radius:20px"><svg width="72" height="72" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="58" fill="#0B1B3F" stroke="transparent" stroke-width="6"/><g transform="translate(-120.90 -131.35) scale(1.9)"><path d="M124 140 A7 7 0 0 1 138 140 A14 14 0 0 1 110 140 A21 21 0 0 1 152 140 A28 28 0 0 1 96 140 A35 35 0 0 1 166 140" fill="none" stroke="#C6F432" stroke-width="9" stroke-linecap="round"/></g></svg></div>
+    <div class="logo" style="width:72px;height:72px;border-radius:20px"><svg width="72" height="72" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="58" fill="#0B1B3F"/><g transform="translate(-120.90 -131.35) scale(1.9)"><path d="M124 140 A7 7 0 0 1 138 140 A14 14 0 0 1 110 140 A21 21 0 0 1 152 140 A28 28 0 0 1 96 140 A35 35 0 0 1 166 140" fill="none" stroke="#C6F432" stroke-width="9" stroke-linecap="round"/></g></svg></div>
     <h2>Stay up to date</h2>
     <p>Allow notifications and we'll tell you each time a part of MyChamaa is finished.</p>
     <button class="btn big-btn" id="w-on" type="button">Allow notifications</button>
     <button class="btn sec" id="w-skip" type="button" style="max-width:340px">Not now</button>
   </div>
 
-  <h2>Latest update</h2>
+  <div class="sec-h"><h2>Latest update</h2><span id="n-count"></span></div>
   <div class="card" id="latest" aria-live="polite"></div>
 
-  <div class="card team" id="team"><span class="team-l">The team working on MyChamaa</span><span class="stack" id="avatars"></span></div>
+  <div class="sec-h"><h2>Earlier updates</h2></div>
+  <div class="card"><ul class="tl" id="history"></ul><button class="more" id="more" type="button" hidden>Show more updates</button></div>
 
-  <h2>Steps to launch</h2>
+  <div class="sec-h"><h2>The team</h2><span>Who's on it now</span></div>
+  <div class="card"><div class="team" id="team"></div></div>
+
+  <div class="sec-h"><h2>Steps to launch</h2><span>Tap a phase for details</span></div>
   <div class="card" id="steps"></div>
 
   <p class="foot">Updates appear here as soon as they're built. Last update <span id="upd">–</span>.</p>
@@ -140,8 +157,12 @@ h2{font-size:15px;margin:20px 2px 8px}
 const VAPID_PUBLIC = 'BDu3vhQ461FJKepd8NpbpOOKOfERhQhvC1pVm1vkvC6i--yQD2zGtzT4Uz0vlAvHVuNLGkAqGscfnm_AGkBHL_Y';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const fmt = (d, t) => { const x = new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? d + 'T12:00:00' : d); return isNaN(x) ? '' : x.toLocaleString(undefined, t ? { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
-let lastStamp = '';
+const when = (d) => { const x = new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? d + 'T12:00:00' : d); return isNaN(x) ? null : x; };
+const fmt = (d, t) => { const x = when(d); return x ? x.toLocaleString(undefined, t ? { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+const ago = (d) => { const x = when(d); if (!x) return ''; const m = Math.round((Date.now() - x) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago'); const dd = Math.round(h / 24); return dd < 7 ? dd + (dd === 1 ? ' day ago' : ' days ago') : fmt(d); };
+const COLORS = { John: '#2F6BFF', Marfee: '#E8704F', Mona: '#7A3CF0', Daniel: '#0E8A5F', Gabby: '#D97706' };
+const av = (n) => '<span class="av" style="background:' + (COLORS[n] || '#2F6BFF') + '" aria-hidden="true">' + esc((n || '?')[0]) + '</span>';
+let lastStamp = '', shown = 4;
 
 async function load() {
   try {
@@ -151,32 +172,45 @@ async function load() {
     lastStamp = p.updated;
     // Backup for the automatic phone ping: sends only if this update hasn't been pinged yet.
     fetch('/api/push/auto', { method: 'POST' }).catch(() => {});
-    const done = p.steps.filter((s) => s.status === 'done').length, all = p.steps.length;
-    $('pct').textContent = Math.round((done / all) * 100) + '% complete';
-    $('bar').style.width = (done / all) * 100 + '%';
-    $('count').textContent = done + ' of ' + all + ' steps done';
-    $('launch').textContent = 'Launch ' + fmt(p.launch);
+    const steps = p.steps || [], all = steps.length;
+    const done = steps.filter((s) => s.status === 'done').length, prog = steps.filter((s) => s.status === 'progress');
+    const pct = Math.round((done / all) * 100);
+    $('pct').textContent = pct + '%';
+    $('ring').style.strokeDashoffset = String(263.9 * (1 - done / all));
+    $('headline').textContent = pct >= 100 ? 'MyChamaa is ready' : done + ' of ' + all + ' steps complete';
+    const L = when(p.launch), days = L ? Math.ceil((L - Date.now()) / 86400000) : null;
+    $('launch').textContent = L ? 'Launch ' + L.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    $('s-done').textContent = done; $('s-prog').textContent = prog.length;
+    $('s-days').textContent = days === null ? '–' : Math.max(0, days); $('s-days-l').textContent = days === 1 ? 'day left' : 'days left';
+    $('now').hidden = !prog.length;
+    $('chips').innerHTML = prog.map((s) => '<span class="chip">' + esc(s.title) + '</span>').join('');
     $('upd').textContent = fmt(p.updated, true);
-    const COLORS = { John: '#2F6BFF', Marfee: '#E8704F', Mona: '#7A3CF0', Daniel: '#0E8A5F', Gabby: '#D97706' };
-    const av = (n) => '<span class="av" style="background:' + (COLORS[n] || '#2F6BFF') + '" title="' + esc(n) + '">' + esc((n || '?')[0]) + '</span>';
-    $('avatars').innerHTML = (p.team || []).map(av).join('');
-    // Show one update at a time. On this phone it stays for 20 minutes after it is first seen, then clears.
-    const seen = (() => { try { return JSON.parse(localStorage.getItem('mc-seen') || '{}'); } catch (e) { return {}; } })();
-    const now = Date.now(), FADE = 20 * 60 * 1000;
-    const top = (p.news || [])[0], fresh = top && (!seen[top.id] || now - seen[top.id] < FADE) ? top : null;   // only the newest update, never older ones
-    if (fresh) {
-      if (!seen[fresh.id]) { seen[fresh.id] = now; try { localStorage.setItem('mc-seen', JSON.stringify(seen)); } catch (e) {} }
-      $('latest').innerHTML = '<div class="latest">' + av(fresh.by) + '<div><div class="who"><b>' + esc(fresh.by || 'The team') + '</b> just made an update<span class="fresh">NEW</span></div><h3>' + esc(fresh.title) + '</h3><p>' + esc(fresh.body || '') + '</p><time>' + fmt(fresh.at, true) + '</time></div></div>';
-      clearTimeout(window.__fade); window.__fade = setTimeout(() => { lastStamp = ''; load(); }, Math.max(1000, FADE - (now - seen[fresh.id]) + 500));
-    } else {
-      $('latest').innerHTML = '<div class="calm">No new updates right now. You\'ll get a notification as soon as the team finishes the next step.</div>';
-    }
-    // Steps: one line per phase, tap to see the details.
+    // Latest update stays at the top; earlier ones below, newest first.
+    const news = p.news || [], top = news[0];
+    $('n-count').textContent = news.length ? news.length + ' updates so far' : '';
+    if (top) {
+      const isNew = when(top.at) && Date.now() - when(top.at) < 2 * 86400000;
+      $('latest').innerHTML = '<div class="latest">' + av(top.by) + '<div><div class="who"><b>' + esc(top.by || 'The team') + '</b> · ' + ago(top.at) + (isNew ? '<span class="fresh">NEW</span>' : '') + '</div><h3>' + esc(top.title) + '</h3><p>' + esc(top.body || '') + '</p><time>' + fmt(top.at, true) + '</time></div></div>';
+    } else $('latest').innerHTML = '<p style="margin:0;color:var(--muted)">The first update will appear here.</p>';
+    const rest = news.slice(1);
+    const drawHistory = () => {
+      $('history').innerHTML = rest.slice(0, shown).map((n) => '<li>' + av(n.by) + '<div><b>' + esc(n.title) + '</b><p>' + esc(n.body || '') + '</p><time>' + esc(n.by || '') + ' · ' + fmt(n.at, true) + '</time></div></li>').join('');
+      $('more').hidden = rest.length <= shown;
+      $('history').querySelectorAll('li').forEach((li) => li.addEventListener('click', () => li.classList.toggle('open')));
+      $('history').parentElement.hidden = !rest.length;
+      $('history').parentElement.previousElementSibling.hidden = !rest.length;
+    };
+    drawHistory();
+    $('more').onclick = () => { shown += 8; drawHistory(); };
+    // Team: whoever made the latest update is "on it now".
+    $('team').innerHTML = (p.team || []).map((n) => { const on = top && top.by === n; const c = news.filter((x) => x.by === n).length; return '<div class="mate' + (on ? ' on' : '') + '">' + av(n) + esc(n) + '<small>' + (on ? 'Working now' : c + (c === 1 ? ' update' : ' updates')) + '</small></div>'; }).join('');
+    // Steps: one line per phase, tap to see the details. Phases with work in progress start open.
     const label = { done: 'Done', progress: 'In progress', next: 'Next', waiting: 'Waiting' };
-    const phases = [...new Set(p.steps.map((s) => s.phase || 'Steps'))];
-    const open = new Set([...document.querySelectorAll('.ph[aria-expanded=true]')].map((b) => b.dataset.ph));
+    const phases = [...new Set(steps.map((s) => s.phase || 'Steps'))];
+    const prev = document.querySelectorAll('.ph').length ? new Set([...document.querySelectorAll('.ph[aria-expanded=true]')].map((b) => b.dataset.ph)) : null;
     $('steps').innerHTML = phases.map((ph, i) => {
-      const items = p.steps.filter((s) => (s.phase || 'Steps') === ph), d = items.filter((s) => s.status === 'done').length, isOpen = open.has(ph);
+      const items = steps.filter((s) => (s.phase || 'Steps') === ph), d = items.filter((s) => s.status === 'done').length;
+      const isOpen = prev ? prev.has(ph) : false;
       return '<button class="ph" type="button" data-ph="' + esc(ph) + '" aria-expanded="' + isOpen + '" aria-controls="ph' + i + '"><span class="nm">' + esc(ph) + '</span><span class="ct">' + d + '/' + items.length + '</span><span class="mini"><i style="width:' + (d / items.length) * 100 + '%"></i></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>' +
         '<ul class="ph-list" id="ph' + i + '"' + (isOpen ? '' : ' hidden') + '>' + items.map((s) => '<li class="step ' + s.status + '"><span class="dot">' + (s.status === 'done' ? '✓' : s.n) + '</span><div class="st"><b>' + esc(s.title) + '</b><span class="tag">' + label[s.status] + '</span>' + (s.note ? '<small>' + esc(s.note) + '</small>' : '') + '</div></li>').join('') + '</ul>';
     }).join('');
@@ -234,7 +268,7 @@ async function refreshReg() {
   try { const r = reg || await navigator.serviceWorker.ready; const sub = Notification.permission === 'granted' ? await currentSub(r) : null; if (sub) await remember(sub); } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshReg(); });
-function onState() { $('notify').innerHTML = '<div class="on-line"><span>🔔 Notifications are on</span><button class="btn sec" id="test" type="button">Test</button></div><div class="msg" id="reg"></div><div class="msg" id="msg" role="status"></div>'; setReg(regState); $('test').addEventListener('click', sendTest); }
+function onState() { $('notify').innerHTML = '<div class="on-line"><span class="ok"><i>✓</i>Notifications are on</span><button class="btn sec" id="test" type="button">Test</button></div><div class="msg" id="reg"></div><div class="msg" id="msg" role="status"></div>'; setReg(regState); $('test').addEventListener('click', sendTest); }
 
 async function setup() {
   if (!('serviceWorker' in navigator)) { $('on').hidden = true; $('nhint').textContent = 'This browser cannot show notifications. Use Safari on iPhone or Chrome on Android.'; return; }
