@@ -1,56 +1,101 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
-import { parseMyMoney, type MyMoney } from '../../data/money';
-import type { MyChama } from '../../data/types';
+import { parseStatement, type StatementLine } from '../../data/money';
 import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
-import { initialsOf, useMyChamas } from '../chamas/useMyChamas';
+import { useMyChamas } from '../chamas/useMyChamas';
 
-/** My statement: what I have paid in and received in each chama, straight from the records. */
+const PERIODS = ['month', 'm3', 'year', 'all'] as const;
+type Period = (typeof PERIODS)[number];
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function range(p: Period): [string, string] {
+  const to = new Date();
+  const from = new Date(to);
+  if (p === 'month') from.setDate(1);
+  else if (p === 'm3') from.setMonth(from.getMonth() - 3);
+  else if (p === 'year') { from.setMonth(0); from.setDate(1); }
+  else from.setFullYear(from.getFullYear() - 10);
+  return [iso(from), iso(to)];
+}
+
+/**
+ * Statement from the records. No param: my statement across my chamas. Param = a chama id: the whole
+ * chama's statement (officials only). Each line opens its receipt. Save as PDF or print.
+ */
 export function StatementScreen() {
   const { t, backend } = useApp();
   const nav = useNav();
   const m = useMoney();
+  const chamaId = nav.param;
   const { list } = useMyChamas();
-  const [money, setMoney] = useState<Record<string, MyMoney>>({});
-  const active = (list ?? []).filter((c) => c.state === 'active');
+  const chama = chamaId ? (list ?? []).find((c) => c.id === chamaId) : null;
+  const [period, setPeriod] = useState<Period>('m3');
+  const [lines, setLines] = useState<StatementLine[] | null>(null);
+  const [from, to] = range(period);
 
   useEffect(() => {
-    if (!active.length) return;
-    void Promise.all(active.map(async (c) => [c.id, await backend.rpc('my_money', { p_chama: c.id })] as const)).then((rs) => {
-      const out: Record<string, MyMoney> = {};
-      for (const [id, r] of rs) if (r.ok) out[id] = parseMyMoney(r.value);
-      setMoney(out);
-    });
-  }, [backend, active.map((c) => c.id).join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+    setLines(null);
+    const call = chamaId
+      ? backend.rpc('chama_statement', { p_chama: chamaId, p_from: from, p_to: to })
+      : backend.rpc('my_statement', { p_from: from, p_to: to });
+    void call.then((r) => setLines(r.ok ? parseStatement(r.value) : []));
+  }, [backend, chamaId, from, to]);
 
-  const row = (c: MyChama) => {
-    const x = money[c.id];
-    return (
-      <button type="button" className="card stmt-row" key={c.id} onClick={() => nav.go('chama', c.id)}>
-        <div className="mrow">
-          <div className="av ch" aria-hidden="true">{initialsOf(c.name)}</div>
-          <div className="grow"><b>{c.name}</b><div className="muted small">{m.own(c.contribution, c.currency)} {t.perFreq[c.frequency]}</div></div>
-          <span className="muted">›</span>
-        </div>
-        {x ? (
-          <div className="tiles2">
-            <div><span className="muted small">{t.smPaid}</span><b className="disp">{m.own(x.paidAll, c.currency)}</b></div>
-            <div><span className="muted small">{t.mmGot}</span><b className="disp">{m.own(x.receivedAll, c.currency)}</b></div>
-          </div>
-        ) : null}
-        {x?.round?.inRound ? <p className="muted small">{fill(t.smRound, { r: x.round.number, a: m.own(x.round.paidSoFar, c.currency), b: m.own(x.round.totalToPay, c.currency) })}</p> : null}
-      </button>
-    );
-  };
+  // totals per currency: in = paid in, out = paid out / received
+  const totals = useMemo(() => {
+    const out: Record<string, { in: number; out: number }> = {};
+    for (const l of lines ?? []) {
+      if (l.status === 'reversed') continue;
+      const x = (out[l.currency] ??= { in: 0, out: 0 });
+      x[l.direction] += l.amount;
+    }
+    return Object.entries(out);
+  }, [lines]);
+
+  const day = (ms: number) => new Date(ms).toLocaleDateString(m.locale, { day: 'numeric', month: 'short', year: 'numeric' });
+  const kindLabel = (l: StatementLine) => (chamaId && l.kind === 'payout' ? fill(t.smPayoutTo, { n: l.who }) : t.smKinds[l.kind]);
+  const open = (l: StatementLine) => (l.kind === 'payment' || l.kind === 'payout' ? () => nav.go('receipt', `${l.kind}:${l.itemId}`) : undefined);
 
   return (
     <main className="screen">
-      <TopBar title={<h1 className="topbar-h">{t.qa[3]}</h1>} />
-      <p className="muted small hint-top">{t.smS}</p>
-      {list === null ? null : active.length === 0 ? <section className="card"><p className="muted small">{t.smNone}</p></section> : active.map(row)}
+      <TopBar title={<h1 className="topbar-h">{chama ? fill(t.smChamaT, { n: chama.name }) : t.qa[3]}</h1>} />
+      <p className="muted small hint-top">{chamaId ? t.smChamaS : t.smS}</p>
+      <div className="chips no-print" role="group" aria-label={t.smPeriod}>
+        {PERIODS.map((p) => <button type="button" key={p} className="chip" aria-pressed={period === p} onClick={() => setPeriod(p)}>{t.smPer[p]}</button>)}
+      </div>
+      <p className="print-only small">{fill(t.smRange, { a: day(Date.parse(from)), b: day(Date.parse(to)) })}</p>
+
+      {totals.length ? (
+        <section className="card tiles2">
+          {totals.map(([cur, v]) => [
+            <div key={`${cur}-in`}><span className="muted small">{chamaId ? t.smInChama : t.smPaid}</span><b className="disp">{m.own(v.in, cur)}</b></div>,
+            <div key={`${cur}-out`}><span className="muted small">{chamaId ? t.smOutChama : t.mmGot}</span><b className="disp">{m.own(v.out, cur)}</b></div>,
+          ])}
+        </section>
+      ) : null}
+
+      <section className="card list stmt-list">
+        {lines === null ? <p className="muted small">…</p> : lines.length === 0 ? <p className="muted small">{list && !list.length && !chamaId ? t.smNone : t.smEmpty}</p> : lines.map((l) => {
+          const go = open(l);
+          return (
+            <div key={`${l.kind}-${l.itemId}`} className={`mrow ${go ? 'tap' : ''}`} role={go ? 'button' : undefined} tabIndex={go ? 0 : undefined}
+              onClick={go} onKeyDown={go ? (e) => { if (e.key === 'Enter') go(); } : undefined}>
+              <div className="grow">
+                <b>{kindLabel(l)}</b>{l.status === 'reversed' ? <span className="pill due-late"> {t.rpSt.reversed}</span> : null}
+                <div className="muted small">
+                  {day(l.at)} · {chamaId ? `${l.who} · ` : `${l.chamaName} · `}{l.turn ? `${fill(t.pnTurn, { n: l.turn })} · ` : ''}{l.kind === 'goal' ? l.status : l.reference}
+                </div>
+              </div>
+              <b className={`amt ${l.direction === 'out' ? 'out' : ''} ${l.status === 'reversed' ? 'struck' : ''}`}>{l.direction === 'out' ? '−' : '+'}{m.own(l.amount, l.currency)}</b>
+              {go ? <span className="muted no-print">›</span> : null}
+            </div>
+          );
+        })}
+      </section>
+      {lines && lines.length ? <button type="button" className="btn btn-sec no-print" onClick={() => window.print()}>{t.rpPrint}</button> : null}
+      <p className="muted small rp-foot">{t.rpFooter}</p>
     </main>
   );
 }

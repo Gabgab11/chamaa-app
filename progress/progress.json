@@ -1,7 +1,7 @@
 {
  "project": "MyChamaa",
  "launch": "2027-01-08",
- "updated": "2026-12-03T20:15:00+02:00",
+ "updated": "2026-12-04T19:45:00+02:00",
  "steps": [
   {
    "n": 1,
@@ -178,7 +178,7 @@
    "n": 24,
    "phase": "Build",
    "title": "Late payments and penalties",
-   "status": "next"
+   "status": "done"
   },
   {
    "n": 25,
@@ -190,7 +190,7 @@
    "n": 26,
    "phase": "Build",
    "title": "Receipts and statements",
-   "status": "next"
+   "status": "done"
   },
   {
    "n": 27,
@@ -202,7 +202,7 @@
    "n": 28,
    "phase": "Build",
    "title": "In-app notifications",
-   "status": "next"
+   "status": "done"
   },
   {
    "phase": "Build",
@@ -250,6 +250,13 @@
   }
  ],
  "news": [
+  {
+   "id": "2026-12-04T19:45:00+02:00",
+   "at": "2026-12-04T19:45:00+02:00",
+   "by": "Daniel",
+   "title": "Receipts and statements",
+   "body": "Every payment and payout now has its own receipt with a receipt number, who paid, the reference and the date. Members can open their statement for this month, the last 3 months, this year or all time, and tap any line for its receipt. Treasurers can open a statement for the whole chama. Receipts and statements can be saved as a PDF or printed."
+  },
   {
    "id": "2026-12-03T20:15:00+02:00",
    "at": "2026-12-03T20:15:00+02:00",

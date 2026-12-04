@@ -21,7 +21,7 @@ export type MoneyFn =
   | 'remind_member' | 'settle_penalty' | 'chama_standing' | 'chama_penalties' | 'my_streaks' | 'set_late_rules'
   | 'move_turn_to_end' | 'remove_after_round' | 'payout_not_received' | 'resume_payout' | 'payout_tries'
   | 'raise_dispute' | 'chama_disputes' | 'resolve_dispute' | 'submit_support_request' | 'my_support_requests'
-  | 'accept_terms' | 'my_terms';
+  | 'accept_terms' | 'my_terms' | 'receipt' | 'my_statement' | 'chama_statement';
 
 type Json = Record<string, unknown>;
 const str = (v: unknown) => (v == null ? '' : String(v));
@@ -231,3 +231,14 @@ export function badgeFor(best: number): { key: (typeof BADGES)[number][1] | null
   const next = BADGES.find(([n]) => best < n) ?? null;
   return { key, next };
 }
+
+// ---------- step 26: receipts and statements ----------
+export interface StatementLine {
+  at: number; chamaId: string; chamaName: string; currency: string; kind: 'payment' | 'payout' | 'penalty' | 'goal';
+  itemId: string; amount: Minor; direction: 'in' | 'out'; who: string; reference: string; status: string; turn: number | null; method: string;
+}
+export const parseStatement = (v: unknown): StatementLine[] => rows(v).map((r) => ({
+  at: time(r.at) ?? 0, chamaId: str(r.chama_id), chamaName: str(r.chama_name), currency: str(r.currency),
+  kind: str(r.kind) as StatementLine['kind'], itemId: str(r.item_id), amount: num(r.amount_minor), direction: str(r.direction) === 'out' ? 'out' : 'in',
+  who: str(r.who), reference: str(r.reference), status: str(r.status), turn: r.turn == null ? null : num(r.turn), method: str(r.method),
+}));

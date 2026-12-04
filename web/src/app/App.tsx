@@ -18,6 +18,7 @@ import { PayScreen } from '../features/pay/PayScreen';
 import { BottomNav } from '../features/shell/BottomNav';
 import { MeScreen } from '../features/shell/Placeholder';
 import { StatementScreen } from '../features/statement/Statement';
+import { ReceiptScreen } from '../features/statement/Receipt';
 import { Toast } from '../components/Toast';
 import { TopBar } from '../components/TopBar';
 import { Splash } from '../features/shell/Splash';
@@ -29,7 +30,7 @@ import { useNav } from './nav';
 
 const WITH_NAV = new Set(['home', 'chamas', 'goals', 'me']);
 // Guests can look around; these need an account.
-const GUEST_BLOCKED = new Set(['create', 'pay', 'invite', 'verify', 'payacct', 'stmt', 'treasurer', 'chama']);
+const GUEST_BLOCKED = new Set(['create', 'pay', 'invite', 'verify', 'payacct', 'stmt', 'treasurer', 'chama', 'receipt']);
 
 function GuestPrompt() {
   const { t } = useApp();
@@ -87,6 +88,7 @@ export function App() {
     case 'invite': screen = <InviteScreen />; break;
     case 'stmt': screen = <StatementScreen />; break;
     case 'help': screen = <HelpScreen />; break;
+    case 'receipt': screen = <ReceiptScreen />; break;
     case 'terms': screen = <TermsScreen which="terms" />; break;
     case 'privacy': screen = <TermsScreen which="privacy" />; break;
   }

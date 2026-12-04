@@ -67,6 +67,17 @@ export const enMore = {
   // statement
   smS: 'What you have paid in and received in each chama, from the records.', smPaid: 'Paid in', smNone: 'Join or create a chama to see your statement here.',
   smRound: 'Rotation {r}: you have paid {a} of {b}.',
+  rpT: 'Receipt', rpPayment: 'Payment receipt', rpPayout: 'Payout receipt', rpErr: "This receipt couldn't be opened.",
+  rpChama: 'Chama', rpPaidBy: 'Paid by', rpPaidTo: 'Paid to', rpTurn: 'Turn', rpTurnV: 'Turn {a}, rotation {r}', rpFor: 'This turn goes to',
+  rpMethod: 'Paid with', rpInApp: 'in the app (Paystack)', rpRef: 'Reference', rpFee: 'Paystack fee', rpTotal: 'Total charged', rpDate: 'Date',
+  rpRecorded: 'Recorded by', rpMath: 'Worked out as', rpMathV: '{n} members × {a}', rpTo: 'Sent to', rpApproved: 'Approved by', rpAuto: 'Automatic (group rule)',
+  rpSent: 'Sent', rpSentBy: 'Sent by', rpReceived: 'Confirmed received', rpPrint: 'Save as PDF or print', rpShare: 'Share',
+  rpFooter: "Issued by MyChamaa from the chama's records. MyChamaa keeps the records; the money is held by the chama.",
+  rpSt: { initiated: 'Started', successful: 'Paid', settled: 'In the account', available: 'In the account', reversed: 'Undone', failed: 'Failed', pending: 'Pending' } as Record<string, string>,
+  smPeriod: 'Period', smPer: { month: 'This month', m3: 'Last 3 months', year: 'This year', all: 'All time' }, smRange: 'From {a} to {b}',
+  smKinds: { payment: 'Contribution', payout: 'Payout received', penalty: 'Late penalty', goal: 'Group goal' }, smEmpty: 'Nothing in this period.',
+  smChamaT: '{n} statement', smChamaS: 'Every payment and payout in this chama, from the records. Tap a line for its receipt.',
+  smInChama: 'Paid in', smOutChama: 'Paid out', smPayoutTo: 'Payout to {n}', smOpen: 'Chama statement', rpView: 'View receipt',
   // guest
   guestBtn: 'Continue as a guest', guestBar: "You're browsing as a guest", guestOnly: 'Create an account to do this.',
   guestT: 'Create an account to continue', guestS: 'Guests can look around. To create or join a chama, pay, or save, create a free account. It takes a minute.',

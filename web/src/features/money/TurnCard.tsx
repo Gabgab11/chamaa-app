@@ -204,7 +204,8 @@ export function TurnCard({ chama, money, official, reload }: { chama: MyChama; m
         <summary>{t.rdPays} <span className="muted small">({live.length})</span></summary>
         {money.payments.length === 0 ? <p className="muted small">{t.rdNoPays}</p> : money.payments.map((x) => (
           <div className={`mrow pay ${x.status === 'reversed' ? 'gone' : ''}`} key={x.id}>
-            <div className="grow"><b>{x.firstName}</b> · {m.own(x.amount, cur)}
+            <div className={`grow ${official || x.memberId === me ? 'tap' : ''}`} role={official || x.memberId === me ? 'button' : undefined}
+              onClick={official || x.memberId === me ? () => nav.go('receipt', `payment:${x.id}`) : undefined}><b>{x.firstName}</b> · {m.own(x.amount, cur)}
               <div className="muted small">{t.methods[x.method as keyof typeof t.methods] ?? x.method} · {x.reference} · {fill(t.rdBy, { n: x.recordedBy })}</div></div>
             {official && x.status !== 'reversed' && p && BEFORE_APPROVAL.concat('awaiting_authorisation').includes(p.state)
               ? <button type="button" className="btn-sm sec" onClick={() => { setRev({ id: x.id, amount: x.amount }); setSheet('reverse'); }}>{t.rdReverse}</button> : null}

@@ -4,7 +4,7 @@ import { convert, formatMoney, type Minor } from '../../lib/money';
 /** Formats an amount held in `from` currency in the member's display currency. */
 export function useMoney() {
   const { displayCurrency, lang } = useApp();
-  const locale = lang === 'sw' ? 'sw-KE' : 'en-GB';
+  const locale = lang === 'sw' ? 'sw-KE' : lang === 'fr' ? 'fr-FR' : lang === 'pt' ? 'pt-PT' : 'en-GB';
   return {
     currency: displayCurrency,
     show: (minor: Minor, from: string) => formatMoney(convert(minor, from, displayCurrency), displayCurrency, locale),

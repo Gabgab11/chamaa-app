@@ -93,6 +93,7 @@ export function Treasurer() {
       ) : null}
       <DisputesCard currency={cur} official list={disputes.list} reload={refresh} />
       <PenaltiesCard penalties={standing.penalties} official onChanged={refresh} />
+      <button type="button" className="btn btn-sec" onClick={() => nav.go('stmt', id)}>{t.smOpen}</button>
       <p className="muted small note">{t.trLive}</p>
       <NoteSheet open={!!resolving} onClose={() => setResolving(null)} title={t.trResolve} label={t.trResolveNote}
         onSave={async (note) => {

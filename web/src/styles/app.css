@@ -388,3 +388,29 @@ h1, h2, p { margin: 0; }
 .stmt-row { display: block; width: 100%; text-align: left; color: inherit; }
 .tiles2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .tiles2 > div { display: flex; flex-direction: column; background: var(--surface2); border-radius: 10px; padding: 10px; }
+
+/* ---------- step 26: receipts and statements ---------- */
+.receipt { display: flex; flex-direction: column; gap: 10px; }
+.rp-head { display: flex; justify-content: space-between; align-items: center; }
+.rp-title { font-size: 15px; margin: 4px 0 0; color: var(--muted); font-weight: 600; }
+.rp-amount { font-size: 32px; font-weight: 800; }
+.receipt .pill { align-self: flex-start; }
+.rp-rows { border-top: 1px solid var(--line); margin-top: 6px; }
+.rp-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.rp-row b { text-align: right; overflow-wrap: anywhere; }
+.rp-foot { margin-top: 8px; }
+.stmt-list .amt { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; }
+.tiles2 b.disp { font-size: 18px; }
+section.card.tiles2 { margin-top: 0; }
+.stmt-list .amt.out { color: var(--ok); }
+.stmt-list .amt.struck { text-decoration: line-through; opacity: .6; }
+.print-only { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  :root, :root[data-theme] { --bg: #fff; --surface: #fff; --surface2: #F3F6FB; --text: #0B1B3F; --muted: #4A5878; --line: #D9E1EE; color-scheme: light; }
+  html, body, :root[data-theme='gradient'] { background: #fff !important; }
+  .bnav, .topbar, .guest-bar, .toast, .no-print, .fab { display: none !important; }
+  .print-only { display: block; }
+  .screen { padding: 0 !important; max-width: none; }
+  .card { box-shadow: none !important; border: 1px solid #D9E1EE; break-inside: avoid; }
+}

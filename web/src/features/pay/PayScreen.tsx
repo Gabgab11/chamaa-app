@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
-import { parseDues, type DueItem } from '../../data/money';
+import { parseDues, parseStatement, type DueItem } from '../../data/money';
 import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
 
@@ -66,6 +66,14 @@ export function PayScreen() {
   }
 
   const day = (ms: number) => new Date(ms).toLocaleDateString(m.locale, { weekday: 'short', day: 'numeric', month: 'short' });
+  async function openReceipt(ref: string) {
+    const d = new Date(); const from = new Date(d.getTime() - 7 * 864e5);
+    const iso = (x: Date) => x.toISOString().slice(0, 10);
+    const r = await backend.rpc('my_statement', { p_from: iso(from), p_to: iso(d) });
+    const line = r.ok ? parseStatement(r.value).find((l) => l.kind === 'payment' && l.reference === ref) : undefined;
+    if (line) nav.go('receipt', `payment:${line.itemId}`); else nav.go('stmt');
+  }
+
   return (
     <main className="screen">
       <TopBar title={<h1 className="topbar-h">{t.qa[0]}</h1>} />
@@ -73,7 +81,8 @@ export function PayScreen() {
       {checking ? (
         <section className={`card pay-result ${checking.state}`} role="status">
           {checking.state === 'pending' ? <><b>{t.pyChecking}</b><p className="muted small">{t.pyCheckingS}</p></>
-            : checking.state === 'paid' ? <><b>✓ {t.pyPaid}</b><p className="muted small">{checking.amount && checking.currency ? fill(t.pyPaidS, { a: m.own(checking.amount, checking.currency) }) : ''}</p></>
+            : checking.state === 'paid' ? <><b>✓ {t.pyPaid}</b><p className="muted small">{checking.amount && checking.currency ? fill(t.pyPaidS, { a: m.own(checking.amount, checking.currency) }) : ''}</p>
+                <button type="button" className="link inline" onClick={() => void openReceipt(checking.ref)}>{t.rpView} ›</button></>
             : checking.state === 'refund_needed' ? <><b>{t.pyRefundT}</b><p className="muted small">{t.pyRefundS}</p></>
             : <><b>{t.pyFailedT}</b><p className="muted small">{t.pyFailedS}</p></>}
         </section>
