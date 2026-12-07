@@ -59,22 +59,45 @@ export async function signatureOk(raw: ArrayBuffer, header: string | null, secre
 }
 
 /** Check a transaction with Paystack itself and record it if it succeeded. */
-export async function confirm(env: PayEnv, reference: string): Promise<string> {
-  const v = await paystack<{ status?: string; amount?: number; currency?: string; id?: number; channel?: string; reference?: string }>(env, `/transaction/verify/${encodeURIComponent(reference)}`);
-  if (!v.ok || !v.data) return 'unverified';
-  if (v.data.reference !== reference) return 'unverified';
-  if (v.data.status === 'success') {
-    return srv<string>(env, 'pay_settle', {
+/** Why Paystack says a payment didn't go through, as one of a few plain categories the app can explain. */
+export type FailWhy = 'funds' | 'auth' | 'timeout' | 'cancelled' | 'declined' | 'limit' | 'other';
+export function failWhy(gateway: string, status: string): FailWhy {
+  const g = (gateway || '').toLowerCase();
+  if (/insufficient|not enough|low balance|balance/.test(g)) return 'funds';
+  if (/limit|exceed/.test(g)) return 'limit';
+  if (/pin|otp|auth|3ds|verification|incorrect/.test(g)) return 'auth';
+  if (/time ?out|timed out|expired/.test(g)) return 'timeout';
+  if (/cancel|abandon|not completed|did not complete/.test(g) || status === 'abandoned') return 'cancelled';
+  if (/declin|do not honou?r|restricted|blocked|not permitted/.test(g)) return 'declined';
+  return 'other';
+}
+
+/** Check a payment with Paystack and record the outcome. `state` is what Paystack says right now. */
+export async function confirmDetailed(env: PayEnv, reference: string): Promise<{ result: string; state: string; why?: FailWhy }> {
+  const v = await paystack<{ status?: string; amount?: number; currency?: string; id?: number; channel?: string; reference?: string; gateway_response?: string }>(env, `/transaction/verify/${encodeURIComponent(reference)}`);
+  if (!v.ok || !v.data) return { result: 'unverified', state: '' };
+  if (v.data.reference !== reference) return { result: 'unverified', state: '' };
+  const state = String(v.data.status || '');
+  if (state === 'success') {
+    const result = await srv<string>(env, 'pay_settle', {
       p_reference: reference, p_paid_total: Number(v.data.amount), p_currency: String(v.data.currency || ''),
       p_provider_id: String(v.data.id ?? ''), p_channel: v.data.channel === 'card' ? 'card' : 'mobile_money',
     });
+    return { result, state };
   }
-  if (v.data.status === 'failed' || v.data.status === 'abandoned' || v.data.status === 'reversed') {
+  if (state === 'failed' || state === 'abandoned' || state === 'reversed') {
     await srv(env, 'pay_failed', { p_reference: reference });
-    return 'failed';
+    return { result: 'failed', state, why: failWhy(String(v.data.gateway_response || ''), state) };
   }
-  return 'pending';
+  return { result: 'pending', state };
 }
+
+export async function confirm(env: PayEnv, reference: string): Promise<string> {
+  return (await confirmDetailed(env, reference)).result;
+}
+
+/** Paystack is still working on this payment (for example waiting for the member's M-Pesa PIN). */
+export const IN_FLIGHT = new Set(['ongoing', 'pending', 'processing', 'queued']);
 
 export const REF = /^MC-[A-Z0-9-]{10,40}$/;
 export function newReference(): string {

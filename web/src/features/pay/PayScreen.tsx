@@ -7,6 +7,30 @@ import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
 
 const PENDING_KEY = 'mc-pay-ref';
+const REF_RE = /^MC-[A-Z0-9-]{10,40}$/;
+type CheckState = 'pending' | 'still' | 'paid' | 'failed' | 'refund_needed' | 'unknown';
+
+// The payment being checked is kept on the phone (not just for this tab), so closing the app halfway through
+// an M-Pesa payment doesn't lose it. It's forgotten after a day.
+function savePending(ref: string) {
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify({ ref, at: Date.now() })); } catch { /* ignore */ }
+}
+function readPending(): string {
+  try {
+    const raw = localStorage.getItem(PENDING_KEY);
+    if (raw) {
+      const v = JSON.parse(raw) as { ref?: string; at?: number };
+      if (v.ref && REF_RE.test(v.ref) && Date.now() - Number(v.at || 0) < 864e5) return v.ref;
+      localStorage.removeItem(PENDING_KEY);
+    }
+    const old = sessionStorage.getItem(PENDING_KEY) || '';   // left by an older version of the app
+    if (REF_RE.test(old)) { sessionStorage.removeItem(PENDING_KEY); savePending(old); return old; }
+  } catch { /* ignore */ }
+  return '';
+}
+function clearPending() {
+  try { localStorage.removeItem(PENDING_KEY); sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
+}
 
 /** Pay this turn's contribution with M-Pesa or card. The amount and fee come from the database. */
 export function PayScreen() {
@@ -16,8 +40,8 @@ export function PayScreen() {
   const [dues, setDues] = useState<DueItem[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState('');
-  const [checking, setChecking] = useState<{ ref: string; state: 'pending' | 'paid' | 'failed' | 'refund_needed' | 'unknown'; amount?: number; currency?: string } | null>(null);
-  const tries = useRef(0);
+  const [checking, setChecking] = useState<{ ref: string; state: CheckState; amount?: number; currency?: string; why?: string } | null>(null);
+  const run = useRef(0);
 
   const load = useCallback(async () => {
     const r = await backend.rpc('my_dues');
@@ -25,30 +49,38 @@ export function PayScreen() {
   }, [backend]);
   useEffect(() => { void load(); }, [load]);
 
-  // Coming back from Paystack: check the payment until it's settled one way or the other.
-  useEffect(() => {
-    let ref = '';
-    try { ref = sessionStorage.getItem(PENDING_KEY) || ''; } catch { /* ignore */ }
-    if (!/^MC-[A-Z0-9-]{10,40}$/.test(ref)) return;
-    setChecking({ ref, state: 'pending' });
-    tries.current = 0;
-    let stop = false;
+  // Check a payment until Paystack settles it one way or the other. Re-checks when the phone comes back online
+  // or the member returns to the app (for example from the M-Pesa prompt).
+  const check = useCallback((ref: string) => {
+    const id = ++run.current;
+    let tries = 0;
+    setChecking((c) => (c && c.ref === ref && c.state !== 'still' ? c : { ref, state: 'pending' }));
     const tick = async () => {
-      if (stop) return;
-      tries.current++;
+      if (id !== run.current) return;
+      tries++;
       const r = await backend.api('/api/pay/status', { reference: ref });
+      if (id !== run.current) return;
       const st = r.ok ? String(r.value.body.status || 'pending') : 'pending';
       if (st === 'paid' || st === 'failed' || st === 'refund_needed' || st === 'unknown') {
-        try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
-        setChecking({ ref, state: st, amount: r.ok ? Number(r.value.body.amount) : undefined, currency: r.ok ? String(r.value.body.currency || '') : undefined });
+        clearPending();
+        setChecking({ ref, state: st, amount: r.ok ? Number(r.value.body.amount) : undefined, currency: r.ok ? String(r.value.body.currency || '') : undefined, why: r.ok ? String(r.value.body.why || '') : undefined });
         if (st === 'paid') { toast(t.pyPaid); reloadDashboard(); void load(); }
         return;
       }
-      if (tries.current < 40) setTimeout(tick, 3000);
+      if (tries < 40 && navigator.onLine !== false) setTimeout(tick, 3000);
+      else setChecking({ ref, state: 'still' });
     };
     void tick();
-    return () => { stop = true; };
   }, [backend, load, reloadDashboard, t.pyPaid, toast]);
+
+  useEffect(() => {
+    const ref = readPending();
+    if (ref) check(ref);
+    const again = () => { if (document.visibilityState !== 'hidden') { const r = readPending(); if (r) check(r); } };
+    window.addEventListener('online', again);
+    document.addEventListener('visibilitychange', again);
+    return () => { run.current++; window.removeEventListener('online', again); document.removeEventListener('visibilitychange', again); };
+  }, [check]);
 
   async function pay(d: DueItem, channel: 'mpesa' | 'card') {
     setErr(''); setBusy(`${d.cycleId}:${channel}`);
@@ -59,9 +91,14 @@ export function PayScreen() {
     if (r.value.status !== 200 || !/^https:\/\/checkout\.paystack\.com\//.test(url)) {
       setBusy(null);
       const code = String(r.value.body.error || '');
+      // A payment for this turn is already under way or done: show that one instead of starting another.
+      if (REF_RE.test(ref) && (code === 'in_progress' || code === 'already_paid' || code === 'refund_needed')) {
+        if (code === 'in_progress') { savePending(ref); check(ref); }
+        else { void load(); reloadDashboard(); }
+      }
       return setErr((t.pyWhy as Record<string, string>)[code] ?? t.eSave);
     }
-    try { sessionStorage.setItem(PENDING_KEY, ref); } catch { /* ignore */ }
+    savePending(ref);
     location.assign(url);   // Paystack's own secure page; it sends the member back to the app afterwards
   }
 
@@ -81,13 +118,18 @@ export function PayScreen() {
       {checking ? (
         <section className={`card pay-result ${checking.state}`} role="status">
           {checking.state === 'pending' ? <><b>{t.pyChecking}</b><p className="muted small">{t.pyCheckingS}</p></>
+            : checking.state === 'still' ? <><b>{t.pyStillT}</b><p className="muted small">{t.pyStillS}</p>
+                <button type="button" className="link inline" onClick={() => check(checking.ref)}>{t.pyCheckAgain} ›</button></>
             : checking.state === 'paid' ? <><b>✓ {t.pyPaid}</b><p className="muted small">{checking.amount && checking.currency ? fill(t.pyPaidS, { a: m.own(checking.amount, checking.currency) }) : ''}</p>
                 <button type="button" className="link inline" onClick={() => void openReceipt(checking.ref)}>{t.rpView} ›</button></>
             : checking.state === 'refund_needed' ? <><b>{t.pyRefundT}</b><p className="muted small">{t.pyRefundS}</p></>
-            : <><b>{t.pyFailedT}</b><p className="muted small">{t.pyFailedS}</p></>}
+            : <><b>{t.pyFailedT}</b>
+                <p className="muted small">{[(t.pyFailWhy as Record<string, string>)[checking.why || ''] || '', t.pyFailedS].filter(Boolean).join(' ')}</p>
+                <button type="button" className="link inline" onClick={() => { setChecking(null); setErr(''); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{t.pyTryAgain} ›</button></>}
         </section>
       ) : null}
 
+      {err ? <p className="err" role="alert">{err}</p> : null}
       {dues === null ? <section className="card" aria-busy="true"><p className="muted small">…</p></section>
         : dues.length === 0 ? <section className="card"><b>{t.pyNone}</b><p className="muted small">{t.pyNoneS}</p></section>
         : dues.map((d) => (
@@ -112,7 +154,6 @@ export function PayScreen() {
             )}
           </section>
         ))}
-      {err ? <p className="err" role="alert">{err}</p> : null}
       <p className="muted small note">{t.pySafe}</p>
       <button type="button" className="link center-link" onClick={() => nav.go('chamas')}>{t.chT}</button>
     </main>
@@ -122,7 +163,7 @@ export function PayScreen() {
 /** On return from Paystack (?pay=REF), remember the reference so the Pay screen can check it. */
 export function takePayReturn(q: URLSearchParams): boolean {
   const ref = q.get('pay') || '';
-  if (!/^MC-[A-Z0-9-]{10,40}$/.test(ref)) return false;
-  try { sessionStorage.setItem(PENDING_KEY, ref); } catch { /* ignore */ }
+  if (!REF_RE.test(ref)) return false;
+  savePending(ref);
   return true;
 }

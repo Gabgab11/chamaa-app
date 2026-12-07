@@ -1,6 +1,6 @@
 // POST /api/pay/start {cycle, channel}: start paying this turn's contribution with M-Pesa or card.
 // The amount comes from the database (what's left to pay + the fee), never from the app.
-import { APP, json, newReference, paystack, ready, srv, userFrom, UUID, type PayEnv } from '../../../functions-lib/pay';
+import { APP, confirmDetailed, IN_FLIGHT, json, newReference, paystack, ready, srv, srvSelect, userFrom, UUID, type PayEnv } from '../../../functions-lib/pay';
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: PayEnv }): Promise<Response> => {
   if (!ready(env)) return json({ error: 'not_configured' }, 503);
@@ -11,6 +11,19 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: P
   const cycle = String(b.cycle ?? '');
   const channel = b.channel === 'card' ? 'card' : b.channel === 'mpesa' ? 'mpesa' : '';
   if (!UUID.test(cycle) || !channel) return json({ error: 'bad_request' }, 400);
+
+  // Charge once: if this member already started paying this turn in the last 30 minutes, look at that payment
+  // first. Paid → say so. Still being processed (e.g. waiting for the M-Pesa PIN) → don't start a second one.
+  // Abandoned or failed → it's closed off and a new payment can start.
+  const since = new Date(Date.now() - 30 * 60_000).toISOString();
+  const open1 = await srvSelect<{ reference: string }>(env,
+    `payment_intents?member_id=eq.${me.id}&cycle_id=eq.${cycle}&status=eq.pending&created_at=gt.${encodeURIComponent(since)}&select=reference&order=created_at.desc&limit=3`);
+  for (const p of open1) {
+    const c = await confirmDetailed(env, p.reference);
+    if (c.result === 'paid' || c.result === 'already') return json({ error: 'already_paid', reference: p.reference }, 409);
+    if (c.result === 'refund_needed' || c.result === 'mismatch') return json({ error: 'refund_needed', reference: p.reference }, 409);
+    if (c.result === 'pending' && IN_FLIGHT.has(c.state)) return json({ error: 'in_progress', reference: p.reference }, 409);
+  }
 
   const reference = newReference();
   const open = await srv<{ ok: boolean; reason?: string; total?: number; fee?: number; amount?: number; currency?: string; subaccount?: string; chama_name?: string }>(

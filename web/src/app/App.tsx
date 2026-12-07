@@ -119,11 +119,13 @@ export function App() {
     case 'privacy': screen = <TermsScreen which="privacy" />; break;
   }
 
+  const offline = useOffline();
   return (
     <div className="app">
       {backend.mode === 'guest' ? (
         <div className="guest-bar" role="note"><span className="grow">{t.guestBar}</span><button type="button" onClick={() => leaveGuest('#signup')}>{t.create}</button></div>
       ) : null}
+      {offline ? <div className="off-bar" role="status">{t.offT}</div> : null}
       {backend.mode === 'guest' && GUEST_BLOCKED.has(r) ? <GuestPrompt /> : user ? <TermsGate><Suspense fallback={<main className="screen" aria-busy="true"><TopBar /></main>}>{screen}</Suspense></TermsGate> : <Suspense fallback={<main className="screen" aria-busy="true" />}>{screen}</Suspense>}
       {user && WITH_NAV.has(r) ? <BottomNav /> : null}
       <Toast />
@@ -137,4 +139,15 @@ function MoneyGate() {
   const { status } = useKyc();
   if (status === null) return <main className="screen" aria-busy="true" />;
   return status === 'verified' ? <PayScreen /> : <Verify />;
+}
+
+/** True while the phone has no connection, so the app can say so instead of looking stuck. */
+function useOffline(): boolean {
+  const [off, setOff] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
+  useEffect(() => {
+    const on = () => setOff(false), offf = () => setOff(true);
+    window.addEventListener('online', on); window.addEventListener('offline', offf);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', offf); };
+  }, []);
+  return off;
 }
