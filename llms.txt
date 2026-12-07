@@ -1,0 +1,26 @@
+# MyChamaa
+
+> MyChamaa is an app for chamas — savings groups where members pay in a fixed amount every round and take turns receiving the full pot. It keeps a clear record of every payment, shows whose turn is next, sends payment reminders, and holds each payout until every member has paid in full. It works in any phone browser, with M-Pesa for Kenyan chamas.
+
+- Founder and CEO: Auguster Kananu Mwiti
+- Website: https://mychamaa.com/
+- App: https://app.mychamaa.com/ (works in any phone browser; no download needed)
+- Support: support@mychamaa.com
+- Languages: English, Kiswahili, French, Portuguese
+
+## What a chama is
+A chama (Swahili for "group") is an informal savings group, common in Kenya. Members agree on an amount, everyone pays in every round, and one member receives the whole pot each time until everyone has had a turn.
+
+## What MyChamaa does
+- Records every contribution, with receipts and statements for members and officials
+- Shows the payout order; members can request swaps that officials approve
+- Holds each payout until every member has paid in full
+- Sends payment reminders in the app and by email; tracks on-time streaks
+- Late-payment rules set by each group (grace period and penalty)
+- Personal goals (school fees, rent, land) alongside the group's shared goal
+- Identity verification (ID, selfie, address) before paying in or receiving payouts
+- Each chama has its own currency; M-Pesa for Kenyan chamas, card for others
+
+## Pages
+- [Home](https://mychamaa.com/): what MyChamaa is, how it works, safety, FAQ
+- [Plans](https://mychamaa.com/plans.html): pricing for savings groups
