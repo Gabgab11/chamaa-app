@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /progress/
+Disallow: /api/
+Disallow: /app/
+Disallow: /prototype/
+Disallow: /email/
+
+Sitemap: https://mychamaa.com/sitemap.xml
