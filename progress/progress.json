@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-07T08:20:00+02:00",
+  "updated": "2026-12-07T18:15:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -250,6 +250,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-07T18:15:00+02:00",
+      "at": "2026-12-07T18:15:00+02:00",
+      "by": "Marfee",
+      "title": "App Store and Google Play buttons",
+      "body": "The website footer now has App Store and Google Play buttons. The phone apps aren't out yet, so a tap shows a friendly \"coming soon\" message with a link to the web app. Every tap is counted, so we can see how many people are waiting for the iPhone and Android apps before we build them."
+    },
     {
       "id": "2026-12-07T08:20:00+02:00",
       "at": "2026-12-07T08:20:00+02:00",
