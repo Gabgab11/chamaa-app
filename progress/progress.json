@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-04T21:55:00+02:00",
+  "updated": "2026-12-07T08:20:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -250,6 +250,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-07T08:20:00+02:00",
+      "at": "2026-12-07T08:20:00+02:00",
+      "by": "John",
+      "title": "Safer payments",
+      "body": "Paying in the app is now safer. If a member taps Pay twice, or tries again while an M-Pesa payment is still going through, they're shown the payment already under way instead of being charged twice. If a payment fails, the app says why (for example not enough money on M-Pesa, or a wrong PIN) with a Try again button. If the phone loses signal or the app is closed halfway, it picks the payment up and checks it again by itself, and a small bar shows when the phone is offline. We also ran a fresh security check of who can see and change what, and tightened one rule: members' names now can't be changed once set."
+    },
     {
       "id": "2026-12-04T21:55:00+02:00",
       "at": "2026-12-04T21:55:00+02:00",
