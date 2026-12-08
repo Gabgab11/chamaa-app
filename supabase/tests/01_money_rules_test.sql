@@ -65,7 +65,7 @@ select t.ok(t.val(:B, 'select count(*) from public.chamas') = '1', 'member sees 
 select t.ok(t.val(:B, 'select count(*) from public.profiles') = '1', 'member sees only their own profile row (no phones of others)');
 select t.ok(t.val(:B, 'select count(*) from public.chama_roster((select chama from ids))') = '3', 'members see fellow members'' names via roster');
 select t.ok(t.val(:D, 'select count(*) from public.chama_roster((select chama from ids))') = '0', 'outsider gets an empty roster');
-select t.ok(t.val(:D, 'select count(*) from public.notices') = '1', 'notifications are private');
+select t.ok(t.val(:D, 'select count(*) from public.notices where kind <> ''welcome''') = '1', 'notifications are private');
 select t.ok(t.val(:B, 'select count(*) from public.payout_accounts') = '0', 'payout accounts are private to their owner');
 select t.ok(t.as_user(:B, $$insert into public.chamas (name, code, country, currency, contribution_minor, created_by) values ('x','CH-AAAA','KE','KES',1,'00000000-0000-0000-0000-00000000000b')$$) like '42501%', 'clients cannot insert chamas directly');
 select t.ok(t.as_user(:A, $$update public.profiles set phone = '+254700000000' where id = auth.uid()$$) like '42501%', 'phone cannot be changed directly');

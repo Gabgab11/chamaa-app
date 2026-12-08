@@ -28,6 +28,7 @@ export async function stopToken(env: EmailEnv, user: string): Promise<string> {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 export function buildEmail(kind: string, firstName: string, body: string, stopUrl: string) {
+  if (kind === 'welcome') return buildWelcome(firstName, stopUrl);
   const late = kind === 'late';
   const subject = late ? 'Your chama payment is late' : 'Your chama payment is due soon';
   const lead = late ? 'Payment reminder' : 'Coming up';
@@ -52,6 +53,38 @@ export function buildEmail(kind: string, firstName: string, body: string, stopUr
 <p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:#7A879F;">The MyChamaa team · support@mychamaa.com<br><a href="${stopUrl}" style="color:#7A879F;">Stop payment reminder emails</a> (you'll still see them in the app).</p>
 </td></tr></table></td></tr></table></body></html>`;
   const text = `${chama}\n\n${message}\n\nOpen MyChamaa: ${APP}/\n\nStop payment reminder emails: ${stopUrl}\n\nThe MyChamaa team · support@mychamaa.com`;
+  return { subject, html, text };
+}
+
+
+function buildWelcome(firstName: string, stopUrl: string) {
+  const name = firstName.trim() || 'there';
+  const subject = 'Welcome to MyChamaa';
+  const steps: [string, string][] = [
+    ['Verify your identity', 'An ID, a selfie and your address. It takes about three minutes and keeps everyone’s money safe.'],
+    ['Create or join a chama', 'Start your own group, or open the invite link your chairperson or treasurer sent you.'],
+    ['Add where you’ll receive payouts', 'Your M-Pesa number or bank account, in your own name.'],
+  ];
+  const stepRows = steps.map(([h, p], i) => `<tr><td valign="top" style="padding:0 14px 18px 0;width:34px;"><div style="width:30px;height:30px;border-radius:15px;background:#C6F432;color:#0B1B3F;font-weight:800;font-size:14px;line-height:30px;text-align:center;">${i + 1}</div></td>
+<td valign="top" style="padding:0 0 18px;"><p style="margin:3px 0 2px;font-size:16px;font-weight:700;color:#0B1B3F;">${h}</p><p style="margin:0;font-size:14px;line-height:1.55;color:#50607D;">${p}</p></td></tr>`).join('');
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${subject}</title></head>
+<body style="margin:0;padding:0;background:#EEF4FB;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Three quick steps to get your chama going.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EEF4FB;"><tr><td align="center" style="padding:28px 14px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+<tr><td style="background:#08132B;border-radius:18px 18px 0 0;padding:26px 28px 20px;" align="left"><img src="https://mychamaa.com/email/logo-reversed.png" width="200" height="54" alt="MyChamaa" style="display:block;border:0;width:200px;height:auto;"></td></tr>
+<tr><td style="background:#08132B;padding:0 28px 26px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<p style="margin:0;color:#C6F432;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Welcome</p>
+<h1 style="margin:8px 0 0;color:#FFFFFF;font-size:24px;line-height:1.3;font-weight:800;">Karibu, ${esc(name)}! Your account is ready.</h1></td></tr>
+<tr><td style="background:#FFFFFF;border:1px solid #D9E3F1;border-top:0;border-radius:0 0 18px 18px;padding:28px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0B1B3F;">
+<p style="margin:0 0 20px;font-size:16px;line-height:1.6;">MyChamaa keeps your chama’s money clear and fair: every payment recorded, every turn on time. Here’s how to get started:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">${stepRows}</table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:6px;"><tr><td align="center" style="border-radius:14px;background:#2F6BFF;">
+<a href="${APP}/" style="display:block;padding:15px 22px;color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none;border-radius:14px;">Open MyChamaa</a></td></tr></table>
+<p style="margin:22px 0 0;font-size:13px;line-height:1.6;color:#50607D;">Tip: on your phone, add MyChamaa to your home screen to open it like an app. Questions? Just reply to this email.</p>
+<p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:#7A879F;">The MyChamaa team · support@mychamaa.com<br><a href="${stopUrl}" style="color:#7A879F;">Stop payment reminder emails</a></p>
+</td></tr></table></td></tr></table></body></html>`;
+  const text = `Karibu, ${name}! Your MyChamaa account is ready.\n\n${steps.map(([h, p], i) => `${i + 1}. ${h}: ${p}`).join('\n')}\n\nOpen MyChamaa: ${APP}/\n\nQuestions? Just reply to this email.\n\nThe MyChamaa team · support@mychamaa.com`;
   return { subject, html, text };
 }
 

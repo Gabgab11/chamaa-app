@@ -234,7 +234,7 @@ export function createSupabaseBackend(): Backend {
         const rows = Array.isArray(r.body) ? r.body : [];
         empty.notices = rows.map((n): Notice => ({
           id: String(n.id),
-          kind: (KINDS.has(String(n.kind)) ? n.kind : 'remind') as Notice['kind'],
+          kind: (KINDS.has(String(n.kind)) ? n.kind : n.kind === 'welcome' ? 'join' : 'remind') as Notice['kind'],
           text: String(n.body),
           at: Date.parse(String(n.created_at)) || Date.now(),
           read: !!n.read_at,

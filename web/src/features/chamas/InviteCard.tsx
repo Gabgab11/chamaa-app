@@ -42,7 +42,18 @@ export function InviteCard({ chama }: { chama: MyChama }) {
   }
 
   if (!code) return null;
-  const wa = `https://wa.me/?text=${encodeURIComponent(fill(t.waText, { n: chama.name, l: link }))}`;
+  const msg = fill(t.waText, { n: chama.name, l: link, c: code });
+  const wa = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  // A phone number someone was invited by: open WhatsApp straight to them (Kenyan 07… numbers become 2547…).
+  const waTo = (contact: string) => {
+    let d = contact.replace(/\D/g, '');
+    if (/^0[17]\d{8}$/.test(d)) d = '254' + d.slice(1);
+    return d.length >= 9 && d.length <= 15 && !contact.includes('@') ? `https://wa.me/${d}?text=${encodeURIComponent(msg)}` : null;
+  };
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  async function share() {
+    try { await navigator.share({ title: 'MyChamaa', text: msg }); } catch { /* closed */ }
+  }
   return (
     <>
       <section className="hero codebox">
@@ -51,6 +62,7 @@ export function InviteCard({ chama }: { chama: MyChama }) {
         <div className="code-actions">
           <button type="button" className="btn-sm lime" onClick={() => void copy()}>{t.copyLink}</button>
           <a className="btn-sm ghost" href={wa} target="_blank" rel="noopener noreferrer">{t.wa}</a>
+          {canShare ? <button type="button" className="btn-sm ghost" onClick={() => void share()}>{t.share}</button> : null}
         </div>
       </section>
       <p className="muted small">{t.crInvS}</p>
@@ -68,6 +80,7 @@ export function InviteCard({ chama }: { chama: MyChama }) {
           <div className="mrow" key={r.id}>
             <div className="av sm2" aria-hidden="true">{initialsOf(r.contact.replace(/@.*/, ''))}</div>
             <div className="grow wrap">{r.contact}</div>
+            {!r.accepted && waTo(r.contact) ? <a className="btn-sm ghost wa-to" href={waTo(r.contact)!} target="_blank" rel="noopener noreferrer" aria-label={`${t.waSend}: ${r.contact}`}>WhatsApp</a> : null}
             <span className={`pill ${r.accepted ? 'ok' : 'pend'}`}>{r.accepted ? t.invJoined : t.invPending}</span>
           </div>
         )) : <p className="muted small" style={{ margin: 0 }}>{t.invNone}</p>}
