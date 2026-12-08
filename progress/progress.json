@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-08T07:10:00+02:00",
+  "updated": "2026-12-09T00:45:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -250,6 +250,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-09T00:45:00+02:00",
+      "at": "2026-12-09T00:45:00+02:00",
+      "by": "Marfee",
+      "title": "A livelier website with a payout calculator",
+      "body": "mychamaa.com has a fresh, more interactive feel. The new payout calculator lets anyone set up their group (members, amount, weekly or monthly, their turn and start date) and see exactly what they'll receive and on which date. It works in currencies across Africa, including the Naira, Cedi, Rand, Shilling and CFA, and picks the visitor's own currency automatically. There's also a trust strip under the headline, gentle movement on the phone preview, and feature cards that light up as you move over them."
+    },
     {
       "id": "2026-12-08T07:10:00+02:00",
       "at": "2026-12-08T07:10:00+02:00",

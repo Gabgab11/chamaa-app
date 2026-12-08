@@ -275,6 +275,55 @@ footer .brand svg.lockup.stacked{width:104px!important;height:auto!important}
 .soon-pop.on{opacity:1}.soon-card{background:#fff;color:var(--text,#0B1B3F);border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;transform:translateY(10px);transition:transform .2s}
 .soon-pop.on .soon-card{transform:none}[data-theme=dark] .soon-card{background:#1A1838}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .soon-card{background:#1A1838}}.soon-card h3{margin:12px 0 6px;font-size:20px;letter-spacing:-.02em}.soon-card p{margin:0 0 18px;color:var(--muted,#5A6A86);font-size:15px}
 .soon-card .btn{width:100%;justify-content:center}.soon-card .x{margin-top:8px;background:none;border:0;color:var(--muted,#5A6A86);font:inherit;font-weight:600;padding:10px;cursor:pointer;width:100%}
+
+/* ===== Upgrade (Dec 2026): motion, calculator, trust strip, spotlight cards ===== */
+.sprog{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--lime),#9BE15D);z-index:200;pointer-events:none}
+@keyframes drift1{50%{transform:translate(90px,60px) scale(1.12)}}@keyframes drift2{50%{transform:translate(-80px,70px) scale(.9)}}@keyframes drift3{50%{transform:translate(60px,-70px) scale(1.1)}}
+.glows i:nth-child(1){animation:drift1 18s ease-in-out infinite}.glows i:nth-child(2){animation:drift2 22s ease-in-out infinite}.glows i:nth-child(3){animation:drift3 26s ease-in-out infinite}
+.stagep{perspective:1200px}
+.phone{transition:transform .25s ease-out;animation:bob 7s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -10px}}
+.float{animation:popIn .7s cubic-bezier(.2,.8,.2,1.2) both}.float.f1{animation-delay:.6s}.float.f2{animation-delay:1s}
+@keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.92)}}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:6px 0 30px}
+.trust span{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:99px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.trust svg{color:var(--accent);flex:none}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.calc .ctl,.calc .out{border-radius:26px;padding:26px}
+.calc label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px;margin:0 0 10px}
+.calc label output{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.calc .f{margin-bottom:24px}.calc .f:last-child{margin-bottom:0}
+.calc input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--lime) var(--p,50%),var(--line) var(--p,50%));outline:none;cursor:pointer}
+.calc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#0B1B3F;border:4px solid var(--lime);box-shadow:0 4px 14px rgba(11,27,63,.3)}
+.calc input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#0B1B3F;border:4px solid var(--lime)}
+.calc input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:var(--line);gap:4px}
+.seg button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px;color:var(--text);cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:#0B1B3F;color:#fff}
+.calc .out{background:#0B1B3F;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.calc .out:after{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;border:34px solid rgba(198,244,50,.1)}
+.calc .big{font-size:clamp(40px,6vw,60px);font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.calc .ol{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B6C6E2}
+.calc .rows{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;position:relative;z-index:1}
+.calc .rows div{background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px}.calc .rows b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.calc .rows small{color:#B6C6E2;font-size:12.5px}
+.ring{position:relative;width:100%;max-width:230px;aspect-ratio:1;margin:22px auto 4px;z-index:1}
+.ring i{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2);border-radius:50%;background:rgba(255,255,255,.16);transition:background .3s,transform .3s}
+.ring i.paid{background:rgba(198,244,50,.45)}.ring i.you{background:var(--lime);transform:scale(1.35);box-shadow:0 0 0 5px rgba(198,244,50,.25)}
+.ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:14px;color:#B6C6E2;font-weight:600;line-height:1.2}
+.ring b span{display:block;font-size:26px;color:#fff;font-weight:800}
+.csel{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--glass-hi);color:var(--text);font:inherit;font-size:15px;padding:0 12px}
+.amt{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--glass-hi);border-radius:12px;padding:0 14px;min-height:50px;margin-bottom:12px}.amt span{font-weight:800;color:var(--muted)}.amt input{flex:1;border:0;background:none;font:inherit;font-size:22px;font-weight:800;color:var(--text);outline:none;min-width:0;font-variant-numeric:tabular-nums}.amt:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,107,255,.18)}
+.hint2{font-size:12.5px;color:var(--muted);margin:8px 0 0}.two2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two2 label{margin-bottom:10px}
+.calc .ol2{font-size:16px;font-weight:700;color:#fff;margin-bottom:2px}.ring b em{font-style:normal}
+.calc .note{font-size:12.5px;color:#B6C6E2;margin-top:auto;padding-top:14px;position:relative;z-index:1}
+.feat,.step{position:relative;transition:transform .25s ease,box-shadow .25s ease}
+.feat:before,.step:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(198,244,50,.35),transparent 60%)}
+.feat:hover,.step:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(45,36,120,.16)}
+.feat:hover:before,.step:hover:before{opacity:1}
+.feats .feat:nth-child(1),.feats .feat:nth-child(4),.feats .feat:nth-child(6){grid-column:span 2}
+.feats .feat:nth-child(1){background:linear-gradient(135deg,rgba(198,244,50,.30),var(--glass) 60%)}.feats .feat:nth-child(4){background:linear-gradient(135deg,rgba(47,107,255,.16),var(--glass) 60%)}.feats .feat:nth-child(6){background:linear-gradient(135deg,rgba(255,139,107,.20),var(--glass) 60%)}
+@media(max-width:860px){.calc{grid-template-columns:1fr}.two2{grid-template-columns:1fr}.feats .feat:nth-child(n){grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.glows i,.phone,.float{animation:none!important}.phone{transition:none}}
 </style>
 </head>
 <body>
@@ -300,7 +349,7 @@ footer .brand svg.lockup.stacked{width:104px!important;height:auto!important}
       <h1 class="disp">Save together.<br>Grow together.</h1>
       <p class="lead">MyChamaa gives your savings group clear records, on-time payouts and shared goals, in one secure app every member can see.</p>
       <div class="ctas"><a class="btn btn-lime" href="app/#signup">Start your chama</a><a class="btn btn-glass glass" href="app/#login">Log in</a></div>
-      <div class="facts"><span>Any country, any currency</span><span>M-Pesa in Kenya</span><span>English and Kiswahili</span><span>Installs like an app</span></div>
+      <div class="facts"><span>Any country, any currency</span><span>M-Pesa in Kenya</span><span>English, Kiswahili, French, Portuguese</span><span>Installs like an app</span></div>
     </div>
     <div class="stagep" aria-label="The MyChamaa app on a phone">
       <div class="float glass f1"><span class="dot" style="background:#E9F9C8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3F5A00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Payment received</b><br><span style="color:var(--muted)">Faith M. · KSh 2,000</span></span></div>
@@ -320,6 +369,7 @@ footer .brand svg.lockup.stacked{width:104px!important;height:auto!important}
   <p style="font-size:12.5px;color:var(--muted);margin:0">Names and amounts shown are examples.</p>
 </div>
 
+<div class="wrap"><div class="trust reveal" aria-label="Why groups trust MyChamaa"><span class="glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>ID-verified members</span><span class="glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Encrypted, private records</span><span class="glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg>M-Pesa, card or bank</span><span class="glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/><circle cx="12" cy="12" r="9"/></svg>4 languages, any currency</span><span class="glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Payouts held until all have paid</span></div></div>
 <section class="s pz" id="concept" aria-labelledby="pz-h"><div class="wrap pz-grid">
   <div class="pz-copy">
     <p class="kick reveal">How a chama works</p>
@@ -352,6 +402,30 @@ footer .brand svg.lockup.stacked{width:104px!important;height:auto!important}
   </div>
 </div></section>
 
+<section class="s" id="calc"><div class="wrap">
+  <p class="kick reveal">Try it</p><h2 class="disp reveal">See what your chama pays out.</h2>
+  <p class="sub reveal">Set it up like your group. Everyone pays the same amount every turn, including the person receiving, so each payout is exactly the amount times the number of members.</p>
+  <div class="calc reveal">
+    <div class="ctl glass">
+      <div class="f"><label for="c-cur">Currency</label><select id="c-cur" class="csel"></select></div>
+      <div class="f"><label for="c-n">Members <output id="o-n">10</output></label><input id="c-n" type="range" min="2" max="50" value="10"></div>
+      <div class="f"><label for="c-ax">Each member pays</label>
+        <div class="amt"><span id="c-sym">KSh</span><input id="c-ax" type="text" inputmode="numeric" autocomplete="off" value="5,000" aria-describedby="c-ah"></div>
+        <input id="c-a" type="range" min="500" max="50000" step="500" value="5000" aria-label="Amount slider"><p class="hint2" id="c-ah">Type any amount, or use the slider.</p></div>
+      <div class="f"><label id="c-fl">How often</label><div class="seg" role="group" aria-labelledby="c-fl"><button type="button" data-f="week" aria-pressed="false">Weekly</button><button type="button" data-f="fortnight" aria-pressed="false">Every 2 weeks</button><button type="button" data-f="month" aria-pressed="true">Monthly</button></div></div>
+      <div class="f two2"><div><label for="c-s">First payout</label><input id="c-s" type="date" class="csel"></div><div><label for="c-t">Your turn <output id="o-t">4</output></label><input id="c-t" type="range" min="1" max="10" value="4"></div></div>
+    </div>
+    <div class="out" aria-live="polite">
+      <div class="ol">Your payout</div><div class="big" id="o-pay">KSh 50,000</div>
+      <div class="ol2" id="o-date">on 1 Apr 2027</div>
+      <div class="ring" id="ring" aria-hidden="true"><b><span id="o-when">Turn 4</span><small>of <em id="o-of">10</em></small></b></div>
+      <div class="rows"><div><b id="o-tot">KSh 50,000</b><small>you pay in over the whole rotation</small></div><div><b id="o-end">1 Oct 2027</b><small id="o-len">last payout · 10 months</small></div></div>
+      <p class="note" id="o-tip"></p>
+      <p class="note">The payout is released once every member has paid that turn in full. Payment fees, if you pay in the app, are added on top and never come out of the pot. Bank or mobile-money transfer can take 1–2 working days.</p>
+    </div>
+  </div>
+</div></section>
+
 <section class="s" id="features"><div class="wrap">
   <p class="kick reveal">Features</p><h2 class="disp reveal">Everything a chama needs. Nothing it doesn't.</h2>
   <p class="sub reveal">Clear for members, powerful for treasurers.</p>
@@ -361,7 +435,7 @@ footer .brand svg.lockup.stacked{width:104px!important;height:auto!important}
     <div class="feat glass reveal"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></div><h3>Me and We goals</h3><p>Save for school fees, land or a business, alongside the group's shared goal.</p></div>
     <div class="feat glass reveal"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></div><h3>Gentle reminders</h3><p>Early, next-day and five-day nudges by app, email or SMS. Streaks reward people who pay on time.</p></div>
     <div class="feat glass reveal"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Statements and reports</h3><p>Generate a statement of account for any period in seconds, ready for your next meeting.</p></div>
-    <div class="feat glass reveal"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><h3>Works anywhere</h3><p>Any country, any currency, amounts shown in your own currency. English and Kiswahili.</p></div>
+    <div class="feat glass reveal"><div class="fi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><h3>Works anywhere</h3><p>Any country, any currency, amounts shown in your own currency. English, Kiswahili, French and Portuguese.</p></div>
   </div>
 </div></section>
 
@@ -414,6 +488,61 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
 $('yr').textContent=new Date().getFullYear();
 const navEl=document.querySelector('.nav');const onSc=()=>navEl.classList.toggle('scrolled',scrollY>10);addEventListener('scroll',onSc,{passive:true});onSc();
 document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+
+/* Upgrade: reading progress, phone tilt, card spotlight, payout calculator */
+{const bar=document.createElement('div');bar.className='sprog';document.body.appendChild(bar);
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const prog=()=>{const h=document.documentElement;bar.style.transform='scaleX('+(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+')'};addEventListener('scroll',prog,{passive:true});prog();
+ const ph=document.querySelector('.phone'),st=document.querySelector('.stagep');
+ if(ph&&st&&!rm&&matchMedia('(hover:hover)').matches){st.addEventListener('mousemove',e=>{const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;ph.style.transform='rotate(-3deg) rotateY('+(x*14)+'deg) rotateX('+(-y*12)+'deg)'});st.addEventListener('mouseleave',()=>{ph.style.transform=''})}
+ document.querySelectorAll('.feat,.step').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+ const $=id=>document.getElementById(id),n=$('c-n'),a=$('c-a'),ax=$('c-ax'),t=$('c-t'),cur=$('c-cur'),sd=$('c-s');
+ if(n&&a&&t&&cur){
+  /* Currency, symbol, slider range and a typical starting amount for groups in each country. */
+  const C=[['KES','KSh','Kenya',500,100000,500,5000],['NGN','₦','Nigeria',1000,2000000,1000,20000],['GHS','GH₵','Ghana',50,20000,50,500],['ZAR','R','South Africa',100,50000,100,1000],
+   ['UGX','USh','Uganda',10000,5000000,10000,100000],['TZS','TSh','Tanzania',5000,5000000,5000,50000],['RWF','FRw','Rwanda',1000,1000000,1000,20000],['ETB','Br','Ethiopia',100,100000,100,1000],
+   ['XOF','CFA','West Africa (CFA)',1000,1000000,1000,10000],['XAF','FCFA','Central Africa (CFA)',1000,1000000,1000,10000],['EGP','E£','Egypt',100,100000,100,1000],['MAD','DH','Morocco',100,50000,100,500],
+   ['ZMW','K','Zambia',50,50000,50,500],['MWK','MK','Malawi',1000,2000000,1000,20000],['BWP','P','Botswana',50,50000,50,500],['NAD','N$','Namibia',100,50000,100,1000],
+   ['USD','$','US dollar',10,5000,10,100],['GBP','£','British pound',10,5000,10,100],['EUR','€','Euro',10,5000,10,100]];
+  const TZ={'Africa/Nairobi':'KES','Africa/Lagos':'NGN','Africa/Accra':'GHS','Africa/Johannesburg':'ZAR','Africa/Kampala':'UGX','Africa/Dar_es_Salaam':'TZS','Africa/Kigali':'RWF','Africa/Addis_Ababa':'ETB','Africa/Abidjan':'XOF','Africa/Dakar':'XOF','Africa/Douala':'XAF','Africa/Cairo':'EGP','Africa/Casablanca':'MAD','Africa/Lusaka':'ZMW','Africa/Blantyre':'MWK','Africa/Gaborone':'BWP','Africa/Windhoek':'NAD','Europe/London':'GBP'};
+  cur.innerHTML=C.map(c=>'<option value="'+c[0]+'">'+c[2]+' · '+c[0]+' ('+c[1]+')</option>').join('');
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  let cc=C.find(c=>c[0]===(TZ[tz]||'KES'))||C[0];cur.value=cc[0];
+  let freq='month',shown=0,raf=0;
+  const U={week:['week','weeks'],fortnight:['fortnight','fortnights'],month:['month','months']};
+  const money=v=>cc[1]+' '+Math.round(v).toLocaleString('en-US');
+  const nf=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const d0=new Date();const first=new Date(d0.getFullYear(),d0.getMonth()+1,1);
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  sd.value=iso(first);
+  /* Turn k (1-based) is paid k-1 periods after the first payout; months keep the same day (clamped to month end). */
+  const turnDate=k=>{const p=sd.value.split('-').map(Number);if(p.length<3||!p[0])return null;const base=new Date(p[0],p[1]-1,p[2]);
+   if(freq==='month'){const m=base.getMonth()+(k-1),y=base.getFullYear()+Math.floor(m/12),mm=((m%12)+12)%12,last=new Date(y,mm+1,0).getDate();return new Date(y,mm,Math.min(p[2],last))}
+   const d=new Date(base);d.setDate(d.getDate()+(k-1)*(freq==='week'?7:14));return d};
+  const count=to=>{cancelAnimationFrame(raf);if(rm){shown=to;$('o-pay').textContent=money(to);return}const from=shown,t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/450),e=1-Math.pow(1-k,3);shown=from+(to-from)*e;$('o-pay').textContent=money(shown);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+  const fill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
+  let amount=cc[6];
+  const setCur=()=>{cc=C.find(c=>c[0]===cur.value)||C[0];a.min=cc[3];a.max=cc[4];a.step=cc[5];amount=cc[6];a.value=amount;$('c-sym').textContent=cc[1];shown=0};
+  const draw=()=>{const N=+n.value;t.max=N;if(+t.value>N)t.value=N;const T=+t.value;
+   [n,a,t].forEach(fill);$('o-n').textContent=N;$('o-t').textContent=T;
+   if(document.activeElement!==ax)ax.value=Math.round(amount).toLocaleString('en-US');
+   count(N*amount);$('o-tot').textContent=money(N*amount);
+   const u=U[freq],dt=turnDate(T),end=turnDate(N);
+   $('o-date').textContent=dt?'on '+nf.format(dt):'';$('o-end').textContent=end?nf.format(end):'—';
+   $('o-len').textContent='last payout · rotation of '+N+' '+(N===1?u[0]:u[1]);
+   $('o-when').textContent='Turn '+T;$('o-of').textContent=N;
+   $('o-tip').textContent=T===1?'First turn: you get the full pot straight away, then pay it back one turn at a time. Like an interest-free advance.':T===N?'Last turn: you’ve been saving every turn, and you collect everything at the end.':'You receive at turn '+T+' and keep paying until the rotation ends, so you put in exactly what you get out.';
+   const ring=$('ring');ring.querySelectorAll('i').forEach(x=>x.remove());const d=Math.max(8,Math.min(26,150/N));
+   for(let i=0;i<N;i++){const ang=-Math.PI/2+i*2*Math.PI/N,el=document.createElement('i');el.style.setProperty('--d',d+'px');el.style.left=(50+44*Math.cos(ang))+'%';el.style.top=(50+44*Math.sin(ang))+'%';if(i+1===T)el.className='you';else if(i+1<T)el.className='paid';ring.appendChild(el)}};
+  setCur();
+  a.addEventListener('input',()=>{amount=+a.value;draw()});
+  ax.addEventListener('input',()=>{const v=Number(ax.value.replace(/[^\d]/g,''));if(v>0){amount=Math.min(v,1e12);a.value=Math.min(Math.max(v,+a.min),+a.max);draw()}});
+  ax.addEventListener('blur',()=>{if(!(amount>0)){amount=cc[6]}draw()});
+  [n,t].forEach(el=>el.addEventListener('input',draw));sd.addEventListener('change',draw);
+  cur.addEventListener('change',()=>{setCur();draw()});
+  document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{freq=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
+  draw();}}
+
 /* App Store / Google Play: the apps aren't out yet. A tap shows "coming soon" and is counted, to measure demand. */
 {const NAMES={ios:'the App Store',android:'Google Play'};
  let vid=store('mc-vid');if(!vid||!/^[a-z0-9]{8,40}$/.test(vid)){vid=(Date.now().toString(36)+Math.random().toString(36).slice(2,12)).replace(/[^a-z0-9]/g,'');store('mc-vid',vid)}
