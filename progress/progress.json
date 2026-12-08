@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-07T18:15:00+02:00",
+  "updated": "2026-12-08T07:10:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -250,6 +250,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-08T07:10:00+02:00",
+      "at": "2026-12-08T07:10:00+02:00",
+      "by": "Marfee",
+      "title": "Welcome emails and easier WhatsApp invites",
+      "body": "New members now get a branded welcome email from MyChamaa as soon as they confirm their account, with the three first steps: verify your identity, create or join a chama, and add where you'll receive payouts. Inviting people is easier too: the WhatsApp message now explains what MyChamaa is and includes the join link and code, every phone number you invite gets its own WhatsApp button that opens a chat straight to that person, and on phones there's a Share button for SMS and other apps."
+    },
     {
       "id": "2026-12-07T18:15:00+02:00",
       "at": "2026-12-07T18:15:00+02:00",
