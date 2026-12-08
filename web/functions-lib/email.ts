@@ -40,7 +40,7 @@ export function buildEmail(kind: string, firstName: string, body: string, stopUr
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(message)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EEF4FB;"><tr><td align="center" style="padding:28px 14px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
-<tr><td style="background:#08132B;border-radius:18px 18px 0 0;padding:26px 28px 20px;" align="left"><img src="https://mychamaa.com/email/logo-reversed.png" width="200" height="54" alt="MyChamaa" style="display:block;border:0;width:200px;height:auto;"></td></tr>
+<tr><td style="background:#08132B;border-radius:18px 18px 0 0;padding:26px 28px 20px;" align="left"><img src="https://mychamaa.com/email/logo-badge.png" width="228" height="75" alt="MyChamaa" style="display:block;border:0;width:228px;height:auto;"></td></tr>
 <tr><td style="background:#08132B;padding:0 28px 26px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
 <p style="margin:0;color:#C6F432;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">${lead}</p>
 <h1 style="margin:8px 0 0;color:#FFFFFF;font-size:24px;line-height:1.3;font-weight:800;">${title}</h1></td></tr>
@@ -72,7 +72,7 @@ function buildWelcome(firstName: string, stopUrl: string) {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Three quick steps to get your chama going.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EEF4FB;"><tr><td align="center" style="padding:28px 14px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
-<tr><td style="background:#08132B;border-radius:18px 18px 0 0;padding:26px 28px 20px;" align="left"><img src="https://mychamaa.com/email/logo-reversed.png" width="200" height="54" alt="MyChamaa" style="display:block;border:0;width:200px;height:auto;"></td></tr>
+<tr><td style="background:#08132B;border-radius:18px 18px 0 0;padding:26px 28px 20px;" align="left"><img src="https://mychamaa.com/email/logo-badge.png" width="228" height="75" alt="MyChamaa" style="display:block;border:0;width:228px;height:auto;"></td></tr>
 <tr><td style="background:#08132B;padding:0 28px 26px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
 <p style="margin:0;color:#C6F432;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Welcome</p>
 <h1 style="margin:8px 0 0;color:#FFFFFF;font-size:24px;line-height:1.3;font-weight:800;">Karibu, ${esc(name)}! Your account is ready.</h1></td></tr>
