@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-09T14:45:00+02:00",
+  "updated": "2026-12-10T01:10:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -49,7 +49,7 @@
     {
       "n": 7,
       "phase": "Design and planning",
-      "title": "M-Pesa (Daraja) and SMS sender-ID applications",
+      "title": "M-Pesa (Daraja) application",
       "status": "waiting",
       "note": "Needs the business registration details."
     },
@@ -183,8 +183,8 @@
     {
       "n": 25,
       "phase": "Build",
-      "title": "Reminders by SMS and email",
-      "status": "progress"
+      "title": "Reminders by email",
+      "status": "done"
     },
     {
       "n": 26,
@@ -250,6 +250,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-10T01:10:00+02:00",
+      "at": "2026-12-10T01:10:00+02:00",
+      "by": "Mona",
+      "title": "Payment reminders are complete",
+      "body": "Reminders now come by email and in the app: two days before a payment is due, the day after it's missed and again five days later, plus a one-tap Remind button for treasurers. Text-message (SMS) reminders are set aside for now, since email and app notifications already cover every member at no extra cost."
+    },
     {
       "id": "2026-12-09T14:45:00+02:00",
       "at": "2026-12-09T14:45:00+02:00",
