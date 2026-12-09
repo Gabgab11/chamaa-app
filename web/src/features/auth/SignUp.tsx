@@ -10,11 +10,11 @@ import { Icon } from '../../components/Icon';
 import { TopBar } from '../../components/TopBar';
 import { country } from '../../lib/countries';
 import { emailOk, nameOk, passwordOk, phoneDigits, phoneOk } from '../../lib/validate';
-import { VerifyModal } from './VerifyModal';
+import { CodeEntry } from './CodeEntry';
 import { Captcha } from '../../lib/captcha';
 
 export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (email: string) => void }) {
-  const { t, backend, displayCountry } = useApp();
+  const { t, backend, displayCountry, setUser } = useApp();
   const nav = useNav();
   const [f, setF] = useState({ first: '', last: '', email: '', phone: '', city: '', pw: '', invite: '', terms: false });
   const [cc, setCc] = useState(displayCountry);
@@ -49,7 +49,25 @@ export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (e
     // A chama code typed at sign-up is offered as a join request once they log in.
     if (f.invite.trim()) savePendingJoin(f.invite.trim());
     writeString(TERMS_AGREED_AT_SIGNUP, TERMS_VERSION);
+    // Device-only mode has no email to confirm; the real app asks for the emailed code.
+    if (backend.mode === 'local') return onDone(r.value.email);
     setSentTo(r.value.email);
+  }
+
+  if (sentTo) {
+    return (
+      <main className="screen">
+        <TopBar onBack={() => setSentTo(null)} />
+        <h1 className="disp h1">{t.cdT}</h1>
+        <CodeEntry
+          email={sentTo} kind="signup"
+          onResend={() => backend.resendVerification(sentTo)}
+          onVerified={(me) => { setUser(me); nav.reset('home'); }}
+          submitLabel={t.cdBtnSignup}
+        />
+        <Captcha action="resend" />
+      </main>
+    );
   }
 
   return (
@@ -80,7 +98,6 @@ export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (e
       </form>
       <p className="center muted foot">{t.have} <button type="button" className="link inline" onClick={() => nav.go('login')}>{t.login}</button></p>
       <CountrySheet open={picking} title={t.pickCountry} onClose={() => setPicking(false)} onPick={(x) => { setCc(x); setPicking(false); }} />
-      <VerifyModal email={sentTo} onOk={() => { const e = sentTo!; setSentTo(null); onDone(e); }} />
     </main>
   );
 }

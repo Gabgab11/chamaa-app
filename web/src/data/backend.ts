@@ -14,6 +14,10 @@ export interface Backend {
   resendVerification(email: string): Promise<Result<null>>;
   logIn(email: string, password: string): Promise<Result<Profile>>;
   requestPasswordReset(email: string): Promise<Result<null>>;
+  /** Email a one-time sign-in code to an existing account (no new accounts are made this way). */
+  requestLoginCode(email: string): Promise<Result<null>>;
+  /** Check an emailed code: 'signup' confirms a new account, 'recovery' is for a forgotten password, 'email' signs in. Signs the person in. */
+  verifyCode(email: string, code: string, kind: 'signup' | 'recovery' | 'email'): Promise<Result<Profile>>;
   logOut(): Promise<void>;
   dashboard(userId: string): Promise<Dashboard>;
   markNoticesRead(userId: string): Promise<void>;

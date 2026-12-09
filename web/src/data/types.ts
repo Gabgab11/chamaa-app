@@ -58,7 +58,7 @@ export interface Dashboard {
   payouts: Payment[];
 }
 
-export type AuthError = 'invalid_credentials' | 'email_exists' | 'email_not_verified' | 'weak_password' | 'rate_limited' | 'captcha' | 'not_signed_in' | 'not_ready' | 'network' | 'unknown';
+export type AuthError = 'invalid_credentials' | 'email_exists' | 'email_not_verified' | 'weak_password' | 'rate_limited' | 'captcha' | 'not_signed_in' | 'not_ready' | 'bad_code' | 'network' | 'unknown';
 
 /** Identity check state, as stored on the server. Only the server can change it. */
 export type KycStatus = 'none' | 'pending' | 'in_review' | 'verified' | 'rejected';

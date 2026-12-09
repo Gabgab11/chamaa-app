@@ -12,13 +12,13 @@ export function ThemeButton() {
   );
 }
 
-export function TopBar({ back = true, title, right }: { back?: boolean; title?: ReactNode; right?: ReactNode }) {
+export function TopBar({ back = true, title, right, onBack }: { back?: boolean; title?: ReactNode; right?: ReactNode; onBack?: () => void }) {
   const nav = useNav();
   const { t } = useApp();
   return (
     <header className="topbar">
       {back ? (
-        <button type="button" className="icon-btn" aria-label={t.back} onClick={nav.back}><Icon name="back" size={18} /></button>
+        <button type="button" className="icon-btn" aria-label={t.back} onClick={onBack ?? nav.back}><Icon name="back" size={18} /></button>
       ) : <span />}
       {title ? <div className="topbar-t">{title}</div> : <span className="grow" />}
       <div className="topbar-r">{right ?? <ThemeButton />}</div>

@@ -16,13 +16,14 @@
     </td></tr>
     <tr><td style="background:#08132B;padding:0 28px 26px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
       <p style="margin:0;color:#C6F432;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Karibu · Welcome</p>
-      <h1 style="margin:8px 0 0;color:#FFFFFF;font-size:26px;line-height:1.25;font-weight:800;">You're one tap away, {{ .Data.first_name }}.</h1>
+      <h1 style="margin:8px 0 0;color:#FFFFFF;font-size:26px;line-height:1.25;font-weight:800;">Your MyChamaa code, {{ .Data.first_name }}</h1>
     </td></tr>
     <tr><td style="background:#FFFFFF;border:1px solid #D9E3F1;border-top:0;border-radius:0 0 18px 18px;padding:28px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0B1B3F;">
       <p style="margin:0 0 14px;font-size:16px;line-height:1.6;">Thanks for joining <b>MyChamaa</b>, the simple way for your chama to save together, take turns and reach goals.</p>
-      <p style="margin:0 0 22px;font-size:16px;line-height:1.6;">Please confirm this is your email so we can keep your account safe.</p>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td align="center" style="border-radius:14px;background:#2F6BFF;">
-        <a href="{{ .ConfirmationURL }}" style="display:block;padding:15px 22px;color:#FFFFFF;font-size:16px;font-weight:700;text-decoration:none;border-radius:14px;">Confirm my email</a>
+      <p style="margin:0 0 22px;font-size:16px;line-height:1.6;">Enter this code in the app to confirm your email and finish creating your account.</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td align="center" style="border-radius:16px;background:#EEF4FB;border:1px solid #D9E3F1;padding:20px 12px;">
+        <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#50607D;">Your code</p>
+        <p style="margin:0;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:36px;line-height:1.1;font-weight:800;letter-spacing:8px;color:#0B1B3F;">{{ .Token }}</p>
       </td></tr></table>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:26px;">
         <tr><td style="padding:0 0 10px;font-size:14px;font-weight:800;">What's next</td></tr>
@@ -30,7 +31,7 @@
         <tr><td style="padding:6px 0;font-size:14px;line-height:1.5;color:#33415C;"><span style="color:#3F8A00;font-weight:800;">✓</span>&nbsp; Verify your identity once, in about 2 minutes</td></tr>
         <tr><td style="padding:6px 0;font-size:14px;line-height:1.5;color:#33415C;"><span style="color:#3F8A00;font-weight:800;">✓</span>&nbsp; See every contribution and whose turn is next</td></tr>
       </table>
-      <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#50607D;">This link works once and expires in 1 hour. If it runs out, just log in and we can send a new one. If you didn't sign up for MyChamaa, you can ignore this email.</p>
+      <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#50607D;">This code works once and expires in 1 hour. If it runs out, tap “Send a new code” in the app. Never share it with anyone, not even someone from MyChamaa. If you didn't sign up for MyChamaa, you can ignore this email.</p>
       <p style="margin:18px 0 0;font-size:15px;line-height:1.6;"><b>The MyChamaa team</b></p>
     </td></tr>
     <tr><td align="center" style="padding:18px 10px 0;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6B7A95;">

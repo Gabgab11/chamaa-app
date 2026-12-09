@@ -84,5 +84,23 @@ export const enMore = {
   guestT: 'Create an account to continue', guestS: 'Guests can look around. To create or join a chama, pay, or save, create a free account. It takes a minute.',
   // looks and language
   lookT: 'Look', looks: { light: 'Light', dark: 'Dark', gradient: 'Gradient' } as Record<string, string>, langT: 'Language', helpNav: 'Help and support',
+  cdT: "Enter your code",
+  cdS: "We emailed a code to",
+  cdLabel: "Code from the email",
+  cdHint: "It can take a minute to arrive. Check spam if you can’t see it.",
+  cdBtn: "Confirm",
+  cdBtnSignup: "Confirm my account",
+  cdBtnLogin: "Log in",
+  cdShort: "Enter the full code from the email.",
+  cdBad: "That code is wrong or has expired. Check the latest email, or send a new code.",
+  cdResend: "Send a new code in {s}s",
+  cdResendNow: "Didn’t get it? Send a new code",
+  cdUnconfirmed: "Your account isn’t confirmed yet. We’ve emailed you a new code.",
+  liCode: "Log in with an email code instead",
+  liCodeS: "We’ll email you a one-time code. No password needed.",
+  liSend: "Email me a code",
+  liPw: "Log in with your password instead",
+  fgCodeS: "If an account exists for that email, we’ve sent a code. Enter it below with your new password.",
+  npLater: "You’re logged in. Choose your new password below.",
 };
 export type MoreStrings = typeof enMore;

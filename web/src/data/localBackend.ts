@@ -97,6 +97,10 @@ export function createLocalBackend(welcomeText: (first: string) => string): Back
       return ok(null);
     },
 
+    // Device-only mode has no email; codes are only used with the real server.
+    async requestLoginCode() { return ok(null); },
+    async verifyCode() { return { ok: false, error: 'bad_code' }; },
+
     async logOut() {
       remove(SESSION);
     },

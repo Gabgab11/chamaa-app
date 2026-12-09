@@ -18,6 +18,8 @@ export function createGuestBackend(): Backend {
     async resendVerification() { return needsAccount(); },
     async logIn() { return needsAccount(); },
     async requestPasswordReset() { return needsAccount(); },
+    async requestLoginCode() { return needsAccount(); },
+    async verifyCode() { return needsAccount(); },
     async logOut() { /* leaving guest mode is handled by the app */ },
     async dashboard() { return { chamas: [], goals: [], notices: [], payments: [], payouts: [] }; },
     async markNoticesRead() { /* nothing to mark */ },

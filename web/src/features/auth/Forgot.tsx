@@ -1,15 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
-import { Field, FormError } from '../../components/Field';
-import { Icon } from '../../components/Icon';
+import { Field, FormError, PasswordField } from '../../components/Field';
+import { CodeEntry } from './CodeEntry';
+import { passwordOk } from '../../lib/validate';
 import { TopBar } from '../../components/TopBar';
-import { fill } from '../../lib/i18n';
 import { emailOk } from '../../lib/validate';
 import { Captcha } from '../../lib/captcha';
 
 export function Forgot() {
-  const { t, backend } = useApp();
+  const { t, backend, setUser, toast } = useApp();
+  const [pw, setPw] = useState('');
   const nav = useNav();
   const [email, setEmail] = useState('');
   const [err, setErr] = useState('');
@@ -31,14 +32,26 @@ export function Forgot() {
 
   return (
     <main className="screen">
-      <TopBar />
+      <TopBar onBack={sent ? () => setSent(false) : undefined} />
       <h1 className="disp h1">{t.fgT}</h1>
       {sent ? (
-        <div className="card center done-card">
-          <div className="okc"><Icon name="check" size={30} stroke={2.6} /></div>
-          <p>{fill(t.fgSent, { e: email.trim() })}</p>
-          <button type="button" className="btn btn-pri" onClick={() => nav.back()}>{t.backLogin}</button>
-        </div>
+        <>
+          <p className="muted lead">{t.fgCodeS}</p>
+          <CodeEntry
+            email={email.trim().toLowerCase()} kind="recovery"
+            onResend={() => backend.requestPasswordReset(email)}
+            beforeVerify={() => (passwordOk(pw) ? '' : t.ePw)}
+            extra={<PasswordField label={t.newpw} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} hint={t.pwHint} />}
+            onVerified={async (me) => {
+              setUser(me);
+              const r = await backend.setNewPassword(pw);
+              toast(r.ok ? t.npDone : t.npLater);
+              nav.reset(r.ok ? 'home' : 'newpw');
+            }}
+            submitLabel={t.npBtn}
+          />
+          <Captcha action="resend" />
+        </>
       ) : (
         <>
           <p className="muted lead">{t.fgS}</p>

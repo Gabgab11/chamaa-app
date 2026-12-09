@@ -44,6 +44,7 @@ function errorOf(status: number, body: unknown): AuthError {
   if (code === 'invalid_credentials' || code === 'invalid_grant' || msg.includes('invalid login')) return 'invalid_credentials';
   if (code === 'user_already_exists' || code === 'email_exists') return 'email_exists';
   if (code === 'weak_password') return 'weak_password';
+  if (code === 'otp_expired' || code === 'otp_disabled' || msg.includes('expired or is invalid') || msg.includes('token has expired')) return 'bad_code';
   if (code === 'captcha_failed' || msg.includes('captcha')) return 'captcha';
   return 'unknown';
 }
@@ -214,6 +215,31 @@ export function createSupabaseBackend(): Backend {
       try {
         const r = await call(`/auth/v1/recover?${redirect()}`, { method: 'POST', body: await withCaptcha({ email: email.trim().toLowerCase() }) });
         return r.status === 429 ? fail('rate_limited') : ok(null); // same answer whether or not the account exists
+      } catch {
+        return fail('network');
+      }
+    },
+
+    async requestLoginCode(email) {
+      try {
+        const r = await call('/auth/v1/otp', { method: 'POST', body: await withCaptcha({ email: email.trim().toLowerCase(), create_user: false }) });
+        // Same answer whether or not the account exists; only problems on our side are reported.
+        if (r.status === 429) return fail('rate_limited');
+        if (r.status >= 400 && errorOf(r.status, r.body) === 'captcha') return fail('captcha');
+        return ok(null);
+      } catch {
+        return fail('network');
+      }
+    },
+
+    async verifyCode(email, code, kind) {
+      try {
+        const token = code.replace(/\D/g, '');
+        const r = await call('/auth/v1/verify', { method: 'POST', body: JSON.stringify({ type: kind, email: email.trim().toLowerCase(), token }) });
+        if (r.status !== 200 || !r.body) { const e = errorOf(r.status, r.body); return fail(e === 'unknown' || e === 'invalid_credentials' ? 'bad_code' : e); }
+        if (!saveSession(r.body as Json)) return fail('unknown');
+        const me = await this.currentUser();
+        return me ? ok(me) : fail('unknown');
       } catch {
         return fail('network');
       }
