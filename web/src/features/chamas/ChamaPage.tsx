@@ -17,6 +17,7 @@ import type { GoalItem } from '../../data/money';
 import { initialsOf, isOfficial } from './useMyChamas';
 import { LateRulesCard, PenaltiesCard, StandingCard, useStanding } from '../standing/Standing';
 import { DisputesCard, useDisputes } from '../disputes/Disputes';
+import { CloseChamaCard } from './CloseChama';
 
 /** One chama: its members, join requests (treasurer and chair) and invites. */
 export function ChamaPage() {
@@ -152,6 +153,8 @@ export function ChamaPage() {
 
       <div className="sec"><span>{t.cmInvite}</span></div>
       <InviteCard chama={chama} />
+
+      {official && active ? <CloseChamaCard chama={chama} onClosed={refreshAll} /> : null}
 
       <RulesSheet open={sheet === 'rules'} onClose={() => setSheet(null)} chama={chama} penalty={chama.penalty} roundRunning={roundRunning} onDone={refreshAll} />
       <RoleSheet open={!!roleFor} onClose={() => setRoleFor(null)} chamaId={chama.id} member={roleFor} onDone={refreshAll} />

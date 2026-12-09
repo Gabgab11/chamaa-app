@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useApp } from '../../app/app-state';
+import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
 import { Field } from '../../components/Field';
 import { Sheet } from '../../components/Sheet';
@@ -177,7 +178,8 @@ export function GoalsScreen() {
   // a personal goal is kept in the member's home currency (the country they signed up in)
   const homeCur = isKnownCountry(user?.country) ? country(user!.country)[3] : displayCurrency;
   const [open, setOpen] = useState<GoalItem | null>(null);
-  const [creating, setCreating] = useState(false);
+  const nav = useNav();
+  const [creating, setCreating] = useState(nav.param === 'new');
   const mine = (list ?? []).filter((g) => g.kind === 'personal');
   const group = (list ?? []).filter((g) => g.kind === 'group');
   return (

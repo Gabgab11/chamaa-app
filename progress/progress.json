@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-09T00:45:00+02:00",
+  "updated": "2026-12-09T14:45:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -250,6 +250,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-09T14:45:00+02:00",
+      "at": "2026-12-09T14:45:00+02:00",
+      "by": "Mona",
+      "title": "Sign-in codes, a smarter + button and deleting a chama",
+      "body": "Members no longer tap a link to confirm their email. They get a code by email and type it into the app. The same goes for a forgotten password, and there's a new option to log in with an email code, no password needed. The + button at the bottom now opens a quick menu: pay, create a chama, join with a code, add a savings goal, invite members or see your statement. And the person who created a chama (or its chair) can now delete it. If money was already recorded, the chama is closed instead, so every payment and receipt is kept, and it can't be closed in the middle of a rotation."
+    },
     {
       "id": "2026-12-09T00:45:00+02:00",
       "at": "2026-12-09T00:45:00+02:00",
