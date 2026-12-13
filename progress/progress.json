@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-10T01:10:00+02:00",
+  "updated": "2026-12-13T17:40:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -250,6 +250,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-13T17:40:00+02:00",
+      "at": "2026-12-13T17:40:00+02:00",
+      "by": "Mona",
+      "title": "24 steps done. 11 to go.",
+      "body": "Hey! We're past the two-thirds mark on MyChamaa. Big goals are built one step at a time, just like a chama, and we're getting closer every day. Launch is in sight!\n\n— Team Luminary"
+    },
     {
       "id": "2026-12-10T01:10:00+02:00",
       "at": "2026-12-10T01:10:00+02:00",
