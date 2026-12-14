@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-13T17:40:00+02:00",
+  "updated": "2026-12-14T05:35:00+02:00",
   "steps": [
     {
       "n": 1,
@@ -250,6 +250,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-14T05:35:00+02:00",
+      "at": "2026-12-14T05:35:00+02:00",
+      "by": "Daniel",
+      "title": "MyChamaa is easier to find on Google",
+      "body": "We cleaned up the website's addresses so Google sees one clear version of every page. Links to the Plans page now go straight to the right address, and www.mychamaa.com now leads to mychamaa.com. We've asked Google to recheck the site, which usually takes a few days to two weeks. Nothing changes for members; this helps new people find MyChamaa when they search."
+    },
     {
       "id": "2026-12-13T17:40:00+02:00",
       "at": "2026-12-13T17:40:00+02:00",
