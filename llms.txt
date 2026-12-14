@@ -23,4 +23,4 @@ A chama (Swahili for "group") is an informal savings group, common in Kenya. Mem
 
 ## Pages
 - [Home](https://mychamaa.com/): what MyChamaa is, how it works, safety, FAQ
-- [Plans](https://mychamaa.com/plans.html): pricing for savings groups
+- [Plans](https://mychamaa.com/plans): pricing for savings groups
