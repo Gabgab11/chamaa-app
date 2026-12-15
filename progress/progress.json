@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-14T05:35:00+02:00",
+  "updated": "2026-12-15T15:20:00-07:00",
   "steps": [
     {
       "n": 1,
@@ -44,7 +44,7 @@
       "n": 6,
       "phase": "Design and planning",
       "title": "Kickoff call and design sign-off",
-      "status": "next"
+      "status": "done"
     },
     {
       "n": 7,
@@ -250,6 +250,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-15T15:20:00-07:00",
+      "at": "2026-12-15T15:20:00-07:00",
+      "by": "Daniel",
+      "title": "Kickoff and design sign-off ticked off",
+      "body": "Step 6 is now marked done. The kickoff call and design sign-off happened at the start of the project; the portal simply hadn't been updated to show it. That brings us to 25 of 35 steps done."
+    },
     {
       "id": "2026-12-14T05:35:00+02:00",
       "at": "2026-12-14T05:35:00+02:00",
