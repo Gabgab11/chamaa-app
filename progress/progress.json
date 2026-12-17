@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-15T15:22:00-07:00",
+  "updated": "2026-12-17T13:00:00-07:00",
   "steps": [
     {
       "n": 1,
@@ -215,7 +215,7 @@
       "phase": "Test and launch",
       "title": "Testing on Android and iPhone, slow networks too",
       "status": "next",
-      "note": "Starts Saturday 19 December."
+      "note": "Starts this weekend (Saturday 19 December). Final phone testing on Saturday 26 December."
     },
     {
       "n": 31,
@@ -251,6 +251,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-17T13:00:00-07:00",
+      "at": "2026-12-17T13:00:00-07:00",
+      "by": "Gabby",
+      "title": "Reminder: phone testing starts this weekend",
+      "body": "A quick reminder that testing on real phones begins this weekend, on Saturday 19 December, on Android and iPhone and on slow connections too. Final testing on phones follows on Saturday 26 December."
+    },
     {
       "id": "2026-12-15T15:22:00-07:00",
       "at": "2026-12-15T15:22:00-07:00",
