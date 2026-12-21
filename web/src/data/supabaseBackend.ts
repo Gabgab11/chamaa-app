@@ -1,6 +1,7 @@
 import { withCaptcha } from '../lib/captcha';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, appOrigin } from '../config';
 import { read, remove, write } from '../lib/storage';
+import { newKey } from './money';
 import type { Backend, Result } from './backend';
 import type { AuthError, ChamaPreview, Dashboard, DecideResult, Frequency, Approval, InviteResult, InviteRow, JoinResult, KycStatus, MemberRole, MemberState, MyChama, Notice, Profile, RosterMember, SignUpInput } from './types';
 
@@ -16,6 +17,26 @@ interface Session {
 
 const KEY = 'mc-auth';
 const TIMEOUT = 15_000;
+// Last known profile and "verified" state, so a weak connection never makes someone look logged out or unverified.
+// Only for showing the right screen: the server checks every action itself. Removed on log out.
+const ME = 'mc-me';
+const KYC_OK = 'mc-kyc-ok';
+const forget = () => { remove(KEY); remove(ME); remove(KYC_OK); };
+
+/** fetch that gives up, so a reply that never comes can't freeze a screen. */
+async function timed(path: string, init: RequestInit, ms: number): Promise<{ status: number; ok: boolean; body: Json }> {
+  const ac = new AbortController();
+  const id = setTimeout(() => ac.abort(), ms);
+  try {
+    const r = await fetch(path, { ...init, signal: ac.signal });
+    const text = await r.text();
+    let body: Json = {};
+    try { body = (JSON.parse(text) || {}) as Json; } catch { /* not JSON */ }
+    return { status: r.status, ok: r.ok, body };
+  } finally {
+    clearTimeout(id);
+  }
+}
 
 type Json = Record<string, unknown>;
 
@@ -73,7 +94,7 @@ async function session(): Promise<Session | null> {
     try {
       const r = await call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }) });
       if (r.status === 200 && r.body) return saveSession(r.body as Json);
-      if (r.status >= 400 && r.status < 500) remove(KEY); // refresh token revoked or used
+      if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) forget(); // refresh token revoked or used
       return null;
     } catch {
       return null; // offline: keep the session, try again later
@@ -123,13 +144,29 @@ const fail = <T>(error: AuthError): Result<T> => ({ ok: false, error });
 const redirect = () => `redirect_to=${encodeURIComponent(appOrigin() + '/')}`;
 
 // ---------- chamas: database functions (RPC) ----------
+// These save something new each time they run. Each attempt carries a key, and trying again after a lost reply
+// reuses the same key, so the server does the work once (see migration 022).
+const ONCE = new Set(['create_chama', 'create_goal', 'create_chama_goal', 'add_to_goal', 'raise_dispute', 'submit_support_request']);
+const unanswered = new Map<string, string>();
 async function rpc(fn: string, args: Record<string, unknown> = {}): Promise<Result<unknown>> {
+  if (!ONCE.has(fn)) return send(fn, args);
+  const what = `${read<Session | null>(KEY, null)?.user.id}:${fn}:${JSON.stringify(args)}`;
+  const key = unanswered.get(what) ?? newKey();
+  unanswered.set(what, key);
+  const r = await send('once', { p_key: key, p_fn: fn, p_args: args });
+  if (r.ok || r.error !== 'network') unanswered.delete(what);
+  if (!r.ok && r.error === 'not_ready') return send(fn, args); // the database doesn't have once() yet
+  return r;
+}
+async function send(fn: string, args: Record<string, unknown>): Promise<Result<unknown>> {
   const s = await session();
   if (!s) return fail('not_signed_in');
   try {
     const r = await call(`/rest/v1/rpc/${fn}`, { method: 'POST', token: s.access_token, body: JSON.stringify(args) });
     if (r.status >= 200 && r.status < 300) return ok(r.body as unknown);
     if (r.status === 401) return fail('not_signed_in');
+    if (r.status === 404) return fail('not_ready');
+    if (r.status >= 502 && r.status <= 504) return fail('network'); // no answer from the server itself
     // 403 from a function means "not allowed" (e.g. only officials), not a lost session
     if (r.status === 403) return fail(String((r.body as Json | null)?.code || '') === '42501' ? 'unknown' : 'not_signed_in');
     return fail(r.status === 429 ? 'rate_limited' : 'unknown');
@@ -151,25 +188,43 @@ export function toMyChama(r: Json): MyChama {
 
 const KINDS = new Set(['pay', 'remind', 'payout', 'join', 'goal', 'swap', 'late']);
 
+/** The signed-in member's profile, or null when nobody is signed in. */
+async function loadMe(): Promise<Profile | null> {
+  const s = await session();
+  // No answer from the server: still signed in, so show the app with what we last knew.
+  const known = () => { const me = read<Profile | null>(ME, null); const k = read<Session | null>(KEY, null); return me && k && me.id === k.user.id ? me : null; };
+  if (!s) return known();
+  try {
+    const r = await call(`/rest/v1/profiles?id=eq.${s.user.id}&select=id,first_name,last_name,phone,city,country,created_at`, { token: s.access_token });
+    const p = Array.isArray(r.body) ? r.body[0] : null;
+    if (r.status === 401) { forget(); return null; }
+    if (r.status !== 200) return known();
+    if (!p) return null;
+    const me = {
+      id: String(p.id), firstName: String(p.first_name), lastName: String(p.last_name), email: s.user.email,
+      phone: String(p.phone), city: String(p.city), country: String(p.country), createdAt: Date.parse(String(p.created_at)) || Date.now(),
+    } satisfies Profile;
+    write(ME, me);
+    return me;
+  } catch {
+    return known();
+  }
+}
+
 export function createSupabaseBackend(): Backend {
   return {
     mode: 'supabase',
 
     async currentUser() {
-      const s = await session();
-      if (!s) return null;
-      try {
-        const r = await call(`/rest/v1/profiles?id=eq.${s.user.id}&select=id,first_name,last_name,phone,city,country,created_at`, { token: s.access_token });
-        const p = Array.isArray(r.body) ? r.body[0] : null;
-        if (r.status === 401) { remove(KEY); return null; }
-        if (!p) return null;
-        return {
-          id: String(p.id), firstName: String(p.first_name), lastName: String(p.last_name), email: s.user.email,
-          phone: String(p.phone), city: String(p.city), country: String(p.country), createdAt: Date.parse(String(p.created_at)) || Date.now(),
-        } satisfies Profile;
-      } catch {
-        return null;
-      }
+      const fresh = loadMe();
+      const me = read<Profile | null>(ME, null);
+      const s = read<Session | null>(KEY, null);
+      if (!me || !s || me.id !== s.user.id) return fresh;
+      // Slow line: after 5 seconds open the app with what we last knew instead of a blank screen.
+      let opened = false;
+      const slow = new Promise<Profile>((done) => setTimeout(() => { opened = true; done(me); }, 5000));
+      void fresh.then((x) => { if (opened && !x && !read(KEY, null)) location.reload(); }); // signed out elsewhere after all
+      return Promise.race([fresh, slow]);
     },
 
     async signUp(input: SignUpInput) {
@@ -247,7 +302,7 @@ export function createSupabaseBackend(): Backend {
 
     async logOut() {
       const s = read<Session | null>(KEY, null);
-      remove(KEY);
+      forget();
       if (s) await call('/auth/v1/logout?scope=local', { method: 'POST', token: s.access_token }).catch(() => undefined);
     },
 
@@ -277,21 +332,24 @@ export function createSupabaseBackend(): Backend {
       }).catch(() => undefined);
     },
 
-    async kycStatus(): Promise<KycStatus> {
+    async kycStatus(): Promise<KycStatus | null> {
       const s = await session();
-      if (!s) return 'none';
+      const id = (s ?? read<Session | null>(KEY, null))?.user.id;
+      const last = id && read<string>(KYC_OK, '') === id ? 'verified' as const : null; // null = couldn't find out
+      const seen = (st: KycStatus) => { if (st === 'verified') write(KYC_OK, id); else remove(KYC_OK); return st; };
+      if (!s) return last;
       try {
-        const r = await fetch('/api/kyc/status', { headers: { authorization: `Bearer ${s.access_token}` } });
-        const b = (await r.json().catch(() => ({}))) as Json;
-        const st = String(b.status || '');
-        if (['none', 'pending', 'in_review', 'verified', 'rejected'].includes(st)) return st as KycStatus;
+        const r = await timed('/api/kyc/status', { headers: { authorization: `Bearer ${s.access_token}` } }, 8000);
+        const st = String(r.body.status || '');
+        if (r.ok && ['none', 'pending', 'in_review', 'verified', 'rejected'].includes(st)) return seen(st as KycStatus);
       } catch { /* fall through to the stored row */ }
       try {
         const r = await call(`/rest/v1/kyc_records?user_id=eq.${s.user.id}&select=status`, { token: s.access_token });
         const row = Array.isArray(r.body) ? r.body[0] : null;
-        return (row ? String(row.status) : 'none') as KycStatus;
+        if (r.status !== 200) return last;
+        return seen((row ? String(row.status) : 'none') as KycStatus);
       } catch {
-        return 'none';
+        return last;
       }
     },
 
@@ -299,8 +357,8 @@ export function createSupabaseBackend(): Backend {
       const s = await session();
       if (!s) return fail('not_signed_in');
       try {
-        const r = await fetch('/api/kyc/start', { method: 'POST', headers: { authorization: `Bearer ${s.access_token}` } });
-        const b = (await r.json().catch(() => ({}))) as Json;
+        const r = await timed('/api/kyc/start', { method: 'POST', headers: { authorization: `Bearer ${s.access_token}` } }, 30_000);
+        const b = r.body;
         if (r.status === 503) return fail('not_ready');
         if (r.status === 429) return fail('rate_limited');
         if (!r.ok) return fail('unknown');
@@ -381,12 +439,12 @@ export function createSupabaseBackend(): Backend {
       const s = await session();
       if (!s) return fail('not_signed_in');
       try {
-        const r = await fetch(path, {
+        const r = await timed(path, {
           method: body === undefined ? 'GET' : 'POST',
           headers: { authorization: `Bearer ${s.access_token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
           body: body === undefined ? undefined : JSON.stringify(body),
-        });
-        const b = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+        }, 25_000);
+        const b = r.body;
         if (r.status === 401) return fail('not_signed_in');
         if (r.status === 503) return fail('not_ready');
         return ok({ status: r.status, body: b });

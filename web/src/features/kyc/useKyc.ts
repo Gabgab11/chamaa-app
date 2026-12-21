@@ -3,10 +3,16 @@ import { useApp } from '../../app/app-state';
 import type { KycStatus } from '../../data/types';
 
 /** The member's identity state, refreshed on focus and (while a check is open) every few seconds. */
-export function useKyc(poll = false): { status: KycStatus | null; refresh: () => Promise<void> } {
+export function useKyc(poll = false): { status: KycStatus | null; failed: boolean; refresh: () => Promise<void> } {
   const { backend, user } = useApp();
   const [status, setStatus] = useState<KycStatus | null>(null);
-  const refresh = useCallback(async () => { if (user) setStatus(await backend.kycStatus()); }, [backend, user]);
+  const [failed, setFailed] = useState(false);
+  const refresh = useCallback(async () => {
+    if (!user) return;
+    const s = await backend.kycStatus();
+    if (s) setStatus(s);   // keep what we knew when the connection drops
+    setFailed(!s);
+  }, [backend, user]);
 
   useEffect(() => {
     void refresh();
@@ -21,5 +27,5 @@ export function useKyc(poll = false): { status: KycStatus | null; refresh: () =>
     return () => clearInterval(id);
   }, [poll, status, refresh]);
 
-  return { status, refresh };
+  return { status, failed, refresh };
 }

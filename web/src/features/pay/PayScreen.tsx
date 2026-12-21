@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
+import { LoadFailed } from '../../components/LoadFailed';
 import { parseDues, parseStatement, type DueItem } from '../../data/money';
 import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
@@ -38,6 +39,7 @@ export function PayScreen() {
   const nav = useNav();
   const m = useMoney();
   const [dues, setDues] = useState<DueItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const [checking, setChecking] = useState<{ ref: string; state: CheckState; amount?: number; currency?: string; why?: string } | null>(null);
@@ -45,7 +47,8 @@ export function PayScreen() {
 
   const load = useCallback(async () => {
     const r = await backend.rpc('my_dues');
-    setDues(r.ok ? parseDues(r.value) : []);
+    if (r.ok) setDues(parseDues(r.value));
+    setFailed(!r.ok);
   }, [backend]);
   useEffect(() => { void load(); }, [load]);
 
@@ -130,7 +133,7 @@ export function PayScreen() {
       ) : null}
 
       {err ? <p className="err" role="alert">{err}</p> : null}
-      {dues === null ? <section className="card" aria-busy="true"><p className="muted small">…</p></section>
+      {dues === null && failed ? <LoadFailed onRetry={load} /> : dues === null ? <section className="card" aria-busy="true"><p className="muted small">…</p></section>
         : dues.length === 0 ? <section className="card"><b>{t.pyNone}</b><p className="muted small">{t.pyNoneS}</p></section>
         : dues.map((d) => (
           <section className="card pay-card" key={d.cycleId}>

@@ -15,7 +15,7 @@ export function GroupAccount({ chama, official }: { chama: MyChama; official: bo
   const [open, setOpen] = useState(false);
   const load = useCallback(async () => {
     const r = await backend.rpc('chama_settlement', { p_chama: chama.id });
-    setAcc(r.ok ? parseSettlement(r.value) : null);
+    if (r.ok) setAcc(parseSettlement(r.value));   // on a bad connection say nothing rather than "no account set"
   }, [backend, chama.id]);
   useEffect(() => { void load(); }, [load]);
   if (acc === undefined || chama.currency !== 'KES') return null;

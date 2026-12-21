@@ -97,6 +97,7 @@ const sw: Partial<Strings> = {
   waitingS: 'Mweka hazina au mwenyekiti atakukubali. Tutakujulisha.',
   membersN: 'Wanachama {n}', memberN: 'Mwanachama 1', perFreq: { weekly: 'kwa wiki', fortnightly: 'kila wiki 2', monthly: 'kwa mwezi' },
   requestsN: '{n} wanasubiri kujiunga', loadErr: 'Imeshindwa kupakia chama zako.', retry: 'Jaribu tena',
+  chNew: '+ Unda chama', chJoin: 'Jiunge kwa msimbo',
   crT: 'Unda chama', crSteps: ['Jina la chama', 'Sheria', 'Alika wanachama'], stepOf: 'Hatua {a} kati ya {b} · {t}',
   crName: 'Jina la chama', crNameHint: 'Hadi herufi 40, mfano Umoja Savers.', crCountry: 'Nchi', crCur: 'Sarafu',
   crAmt: 'Mchango kwa kila mwanachama', crFreq: 'Mara ngapi', freqs: ['Kila wiki', 'Kila wiki 2', 'Kila mwezi'],

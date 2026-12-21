@@ -3,6 +3,7 @@ import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { Field } from '../../components/Field';
 import { TopBar } from '../../components/TopBar';
+import { LoadFailed } from '../../components/LoadFailed';
 import { answer, parseAccounts, type PayoutAccount } from '../../data/money';
 import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
@@ -15,6 +16,7 @@ export function PayoutAccounts() {
   const kyc = useKyc();
   const m = useMoney();
   const [list, setList] = useState<PayoutAccount[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [adding, setAdding] = useState(false);
   const [kind, setKind] = useState<'mpesa' | 'bank'>(user?.country === 'KE' ? 'mpesa' : 'bank');
   const [holder, setHolder] = useState('');
@@ -26,7 +28,8 @@ export function PayoutAccounts() {
 
   const load = useCallback(async () => {
     const r = await backend.rpc('my_payout_accounts');
-    setList(r.ok ? parseAccounts(r.value) : []);
+    if (r.ok) setList(parseAccounts(r.value));
+    setFailed(!r.ok);
   }, [backend]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (adding) { setHolder(full); setNum(''); setBank(''); setErr(''); } }, [adding, full]);
@@ -65,6 +68,7 @@ export function PayoutAccounts() {
           <button type="button" className="btn btn-pri sm" onClick={() => nav.go('verify')}>{t.kycStart}</button>
         </section>
       ) : null}
+      {list === null && failed ? <LoadFailed onRetry={load} /> : null}
       {list && list.length > 0 ? (
         <section className="card list">
           {list.map((a) => (

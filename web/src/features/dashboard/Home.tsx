@@ -4,6 +4,7 @@ import { useNav } from '../../app/nav';
 import { CountrySheet } from '../../components/CountrySheet';
 import { Icon } from '../../components/Icon';
 import { ThemeButton } from '../../components/TopBar';
+import { LoadFailed } from '../../components/LoadFailed';
 import { country } from '../../lib/countries';
 import { fill } from '../../lib/i18n';
 import { BalanceCard } from './BalanceCard';
@@ -29,8 +30,8 @@ export function Home() {
   const [notesOpen, setNotesOpen] = useState(false);
   const d = dashboard;
   const kyc = useKyc();
-  const { list: myChamas, reload: reloadChamas } = useMyChamas();
-  const { list: goalsList } = useGoals();
+  const { list: myChamas, failed: chamasFailed, reload: reloadChamas } = useMyChamas();
+  const { list: goalsList, failed: goalsFailed, reload: reloadGoals } = useGoals();
   const [joinOpen, setJoinOpen] = useState(false);
   const [joinCode, setJoinCode] = useState<string | undefined>();
   // Signed in after opening an invite link: offer to join straight away.
@@ -75,7 +76,7 @@ export function Home() {
         </button>
       </header>
 
-      <BalanceCard balance={balance} weekIn={weekIn} chamaCount={Math.max(d?.chamas.length ?? 0, (myChamas ?? []).filter((c) => c.state !== 'invited').length)} onCurrency={() => setCurOpen(true)} />
+      <BalanceCard balance={balance} weekIn={weekIn} chamaCount={myChamas === null && !d?.chamas.length ? null : Math.max(d?.chamas.length ?? 0, (myChamas ?? []).filter((c) => c.state !== 'invited').length)} onCurrency={() => setCurOpen(true)} />
       <p className="locnote">{fill(pickedCountry ? t.locPick : t.loc, { cur: c[3], country: c[1] })}</p>
 
       {kyc.status && kyc.status !== 'verified' ? (
@@ -101,6 +102,8 @@ export function Home() {
           {myChamas.slice(0, 3).map((c) => <ChamaItem key={c.id} c={c} onOpen={openChama} />)}
           <PhoneNudge hasChama />
         </>
+      ) : myChamas === null && chamasFailed ? (
+        <LoadFailed onRetry={() => { void reloadChamas(); void reloadGoals(); void kyc.refresh(); app.reloadDashboard(); }} />
       ) : myChamas === null && (!d || d.chamas.length === 0) ? null : (!d || d.chamas.length === 0) ? (
         <section className="card">
           <h2 className="card-t">{t.noChT}</h2>
@@ -122,7 +125,7 @@ export function Home() {
           <div className="bar"><i style={{ width: `${Math.min(100, (goal.saved / goal.target) * 100)}%` }} /></div>
           <div className="small">{m.own(goal.saved, goal.currency)} {t.of} {m.own(goal.target, goal.currency)} · {t.by} {due(goal.date)}</div>
         </button>
-      ) : (
+      ) : goalsList === null && goalsFailed ? null : (
         <button type="button" className="goal empty" onClick={() => nav.go('goals')}>
           <b>{t.noGoalT}</b><span className="small">{t.noGoalS}</span>
         </button>

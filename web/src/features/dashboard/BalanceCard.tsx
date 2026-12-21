@@ -9,12 +9,13 @@ const ACTIONS: Array<{ icon: IconName; route: Route }> = [
   { icon: 'pay', route: 'pay' }, { icon: 'goals', route: 'goals' }, { icon: 'invite', route: 'invite' }, { icon: 'stmt', route: 'stmt' },
 ];
 
-export function BalanceCard({ balance, weekIn, chamaCount, onCurrency }: { balance: number; weekIn: number; chamaCount: number; onCurrency: () => void }) {
+export function BalanceCard({ balance, weekIn, chamaCount, onCurrency }: { balance: number; weekIn: number; chamaCount: number | null; onCurrency: () => void }) {
   const { t, hideBalance, setHideBalance } = useApp();
   const nav = useNav();
   const m = useMoney();
   const shown = useCountUp(balance);
-  const count = chamaCount === 0 ? t.noChamas : chamaCount === 1 ? t.chamaN : fill(t.chamasN, { n: chamaCount });
+  // null = not loaded yet or no connection: show a dash, never a false zero
+  const count = chamaCount === null ? '' : chamaCount === 0 ? t.noChamas : chamaCount === 1 ? t.chamaN : fill(t.chamasN, { n: chamaCount });
   return (
     <section className="hero balance" aria-label={t.avail}>
       <div className="bal-top">
@@ -26,7 +27,7 @@ export function BalanceCard({ balance, weekIn, chamaCount, onCurrency }: { balan
         </span>
         <button type="button" className="curchip" onClick={onCurrency} aria-label={`${t.curT} ${m.currency}`}>{m.currency}<Icon name="chev" size={12} /></button>
       </div>
-      <div className="amt" aria-live="polite">{hideBalance ? '••••••' : m.raw(shown)}</div>
+      <div className="amt" aria-live="polite">{hideBalance ? '••••••' : chamaCount === null ? '—' : m.raw(shown)}</div>
       <div className="bal-meta">
         {weekIn > 0 ? <span className="pill lime">{fill(t.weekPill, { a: hideBalance ? '••••' : m.raw(weekIn) })}</span> : null}
         <span className="hero-muted">{count}</span>

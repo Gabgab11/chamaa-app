@@ -3,6 +3,7 @@ import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { Icon } from '../../components/Icon';
 import { TopBar } from '../../components/TopBar';
+import { LoadFailed } from '../../components/LoadFailed';
 import type { MyChama } from '../../data/types';
 import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
@@ -55,7 +56,7 @@ export function Chamas() {
         <button type="button" className="btn btn-sec sm" onClick={() => { setJoinCode(undefined); setJoinOpen(true); }}>{t.chJoin}</button>
       </div>
       {failed && !list ? (
-        <section className="card"><p className="muted small">{t.loadErr}</p><button type="button" className="btn btn-sec sm" onClick={() => void reload()}>{t.retry}</button></section>
+        <LoadFailed onRetry={reload} />
       ) : list === null ? (
         <section className="card" aria-busy="true"><p className="muted small">…</p></section>
       ) : list.length === 0 ? (

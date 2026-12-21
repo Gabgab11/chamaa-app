@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
+import { LoadFailed } from '../../components/LoadFailed';
 import { Field } from '../../components/Field';
 import { Sheet } from '../../components/Sheet';
 import { answer, parseGoalLines, parseGoals, type GoalItem, type GoalLine } from '../../data/money';
@@ -18,7 +19,7 @@ export function useGoals() {
   const reload = useCallback(async () => {
     if (!user) return;
     const r = await backend.rpc('my_goals');
-    if (r.ok) { setList(parseGoals(r.value)); setFailed(false); } else { setFailed(true); setList((l) => l ?? []); }
+    if (r.ok) { setList(parseGoals(r.value)); setFailed(false); } else { setFailed(true); }
   }, [backend, user]);
   useEffect(() => { void reload(); }, [reload]);
   return { list, failed, reload };
@@ -186,7 +187,7 @@ export function GoalsScreen() {
     <main className="screen has-nav">
       <TopBar back={false} title={<h1 className="topbar-h">{t.nav[2]}</h1>} />
       <div className="sec"><span>{t.glMine}</span><button type="button" className="link inline" onClick={() => setCreating(true)}>+ {t.glNew}</button></div>
-      {list === null ? <section className="card" aria-busy="true"><p className="muted small">…</p></section>
+      {list === null && failed ? <LoadFailed onRetry={reload} /> : list === null ? <section className="card" aria-busy="true"><p className="muted small">…</p></section>
         : mine.length === 0 ? (
           <button type="button" className="goal empty" onClick={() => setCreating(true)}><b>{t.noGoalT}</b><span className="small">{t.glNone}</span></button>
         ) : mine.map((g) => <GoalRow key={g.id} g={g} onOpen={setOpen} />)}
@@ -197,7 +198,7 @@ export function GoalsScreen() {
           {group.map((g) => <GoalRow key={g.id} g={g} onOpen={setOpen} />)}
         </>
       ) : null}
-      {failed ? <p className="muted small">{t.loadErr}</p> : null}
+      {failed && list ? <p className="muted small">{t.eNet}</p> : null}
       <NewGoalSheet open={creating} onClose={() => setCreating(false)} currency={homeCur} onDone={() => void reload()} />
       <GoalSheet goal={open ? list?.find((g) => g.id === open.id) ?? open : null} onClose={() => setOpen(null)} official={false} onDone={() => void reload()} />
     </main>

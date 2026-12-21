@@ -3,6 +3,7 @@ import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { Icon } from '../../components/Icon';
 import { TopBar } from '../../components/TopBar';
+import { LoadFailed } from '../../components/LoadFailed';
 import type { MyChama, RosterMember } from '../../data/types';
 import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
@@ -26,6 +27,7 @@ export function ChamaPage() {
   const m = useMoney();
   const id = nav.param;
   const [chama, setChama] = useState<MyChama | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
   const [roster, setRoster] = useState<RosterMember[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'rules' | 'goal' | null>(null);
@@ -40,7 +42,8 @@ export function ChamaPage() {
   const load = useCallback(async () => {
     if (!id) { setChama(null); return; }
     const [list, rs] = await Promise.all([backend.myChamas(), backend.roster(id)]);
-    setChama(list.ok ? list.value.find((x) => x.id === id) ?? null : null);
+    if (list.ok) setChama(list.value.find((x) => x.id === id) ?? null);
+    setFailed(!list.ok);
     if (rs.ok) setRoster(rs.value);
   }, [backend, id]);
   useEffect(() => { void load(); }, [load]);
@@ -56,7 +59,7 @@ export function ChamaPage() {
     void load();
   }
 
-  if (chama === undefined) return <main className="screen" aria-busy="true"><TopBar /></main>;
+  if (chama === undefined) return <main className="screen" aria-busy={!failed}><TopBar />{failed ? <LoadFailed onRetry={load} /> : null}</main>;
   if (chama === null) {
     return (
       <main className="screen">

@@ -21,8 +21,8 @@ export interface Backend {
   logOut(): Promise<void>;
   dashboard(userId: string): Promise<Dashboard>;
   markNoticesRead(userId: string): Promise<void>;
-  /** Signed-in member's identity check state. */
-  kycStatus(): Promise<KycStatus>;
+  /** Signed-in member's identity check state; null when the server couldn't be reached. */
+  kycStatus(): Promise<KycStatus | null>;
   /** Ask the server for a verification link (or the current state if no link is needed). */
   startKyc(): Promise<Result<{ status: KycStatus; url?: string }>>;
   /** After a password-reset link: set the new password. */

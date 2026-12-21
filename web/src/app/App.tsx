@@ -32,6 +32,7 @@ const StatementScreen = lazy(() => import('../features/statement/Statement').the
 const ReceiptScreen = lazy(() => import('../features/statement/Receipt').then((m) => ({ default: m.ReceiptScreen })));
 import { Toast } from '../components/Toast';
 import { TopBar } from '../components/TopBar';
+import { LoadFailed } from '../components/LoadFailed';
 import { Splash } from '../features/shell/Splash';
 const HelpScreen = lazy(() => import('../features/help/Help').then((m) => ({ default: m.HelpScreen })));
 import { TermsGate, TermsScreen } from '../features/legal/Legal';
@@ -136,8 +137,11 @@ export function App() {
 
 /** Paying in needs a verified identity; until then the member is sent to the identity check. */
 function MoneyGate() {
-  const { status } = useKyc();
-  if (status === null) return <main className="screen" aria-busy="true" />;
+  const { t } = useApp();
+  const { status, failed, refresh } = useKyc();
+  if (status === null) {
+    return <main className="screen" aria-busy={!failed}><TopBar title={<h1 className="topbar-h">{t.qa[0]}</h1>} />{failed ? <LoadFailed onRetry={refresh} /> : <section className="card"><p className="muted small">…</p></section>}</main>;
+  }
   return status === 'verified' ? <PayScreen /> : <Verify />;
 }
 

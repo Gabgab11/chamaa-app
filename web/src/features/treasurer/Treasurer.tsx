@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
+import { LoadFailed } from '../../components/LoadFailed';
 import { parseOverview, type Alert, type Overview } from '../../data/money';
 import type { MyChama } from '../../data/types';
 import { fill } from '../../lib/i18n';
@@ -20,6 +21,7 @@ export function Treasurer() {
   const m = useMoney();
   const id = nav.param;
   const [chama, setChama] = useState<MyChama | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
   const [ov, setOv] = useState<Overview | null>(null);
   const [resolving, setResolving] = useState<Alert | null>(null);
   const official = !!chama && isOfficial(chama);
@@ -30,14 +32,15 @@ export function Treasurer() {
   const load = useCallback(async () => {
     if (!id) { setChama(null); return; }
     const list = await backend.myChamas();
-    setChama(list.ok ? list.value.find((x) => x.id === id) ?? null : null);
+    if (list.ok) setChama(list.value.find((x) => x.id === id) ?? null);
+    setFailed(!list.ok);
     const o = await backend.rpc('treasurer_overview', { p_chama: id });
-    setOv(o.ok ? parseOverview(o.value) : null);
+    if (o.ok) setOv(parseOverview(o.value));
   }, [backend, id]);
   useEffect(() => { void load(); }, [load]);
   const refresh = () => { void load(); void reload(); void disputes.reload(); void standing.reload(); };
 
-  if (chama === undefined) return <main className="screen" aria-busy="true"><TopBar /></main>;
+  if (chama === undefined) return <main className="screen" aria-busy={!failed}><TopBar />{failed ? <LoadFailed onRetry={refresh} /> : null}</main>;
   if (!chama || !official) {
     return <main className="screen"><TopBar /><section className="card"><p className="muted small">{t.loadErr}</p></section></main>;
   }
@@ -65,7 +68,7 @@ export function Treasurer() {
 
       <div className="sec"><span>{t.trTodo}</span></div>
       <section className="card list">
-        {todo.length === 0 ? <p className="muted small pad">{t.trNothing}</p> : todo.map((x) => (
+        {!ov ? <p className="muted small pad">…</p> : todo.length === 0 ? <p className="muted small pad">{t.trNothing}</p> : todo.map((x) => (
           <button type="button" className="lrow" key={x} onClick={() => nav.go('chama', chama.id)}>{x}<span className="muted">›</span></button>
         ))}
       </section>

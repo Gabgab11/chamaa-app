@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { useApp } from '../../app/app-state';
 import { Icon } from '../../components/Icon';
 import { TopBar } from '../../components/TopBar';
+import { LoadFailed } from '../../components/LoadFailed';
 import { useKyc } from './useKyc';
 
 export function Verify() {
   const { t, backend, toast } = useApp();
-  const { status, refresh } = useKyc(true);
+  const { status, failed, refresh } = useKyc(true);
   const [busy, setBusy] = useState(false);
 
   async function start() {
@@ -33,7 +34,7 @@ export function Verify() {
   return (
     <main className="screen">
       <TopBar title={<h1 className="topbar-h">{t.kycT}</h1>} />
-      {status === null ? (
+      {status === null && failed ? <LoadFailed onRetry={refresh} /> : status === null ? (
         <section className="card" aria-busy="true"><p className="muted small">…</p></section>
       ) : (
         <>

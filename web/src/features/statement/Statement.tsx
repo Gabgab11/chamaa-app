@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
+import { LoadFailed } from '../../components/LoadFailed';
 import { parseStatement, type StatementLine } from '../../data/money';
 import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
@@ -33,15 +34,19 @@ export function StatementScreen() {
   const chama = chamaId ? (list ?? []).find((c) => c.id === chamaId) : null;
   const [period, setPeriod] = useState<Period>('m3');
   const [lines, setLines] = useState<StatementLine[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [again, setAgain] = useState(0);
   const [from, to] = range(period);
 
   useEffect(() => {
+    let old = false;
     setLines(null);
     const call = chamaId
       ? backend.rpc('chama_statement', { p_chama: chamaId, p_from: from, p_to: to })
       : backend.rpc('my_statement', { p_from: from, p_to: to });
-    void call.then((r) => setLines(r.ok ? parseStatement(r.value) : []));
-  }, [backend, chamaId, from, to]);
+    void call.then((r) => { if (old) return; if (r.ok) setLines(parseStatement(r.value)); setFailed(!r.ok); });
+    return () => { old = true; };
+  }, [backend, chamaId, from, to, again]);
 
   // totals per currency: in = paid in, out = paid out / received
   const totals = useMemo(() => {
@@ -76,7 +81,7 @@ export function StatementScreen() {
         </section>
       ) : null}
 
-      <section className="card list stmt-list">
+      {lines === null && failed ? <LoadFailed onRetry={() => setAgain((n) => n + 1)} /> : <section className="card list stmt-list">
         {lines === null ? <p className="muted small">…</p> : lines.length === 0 ? <p className="muted small">{list && !list.length && !chamaId ? t.smNone : t.smEmpty}</p> : lines.map((l) => {
           const go = open(l);
           return (
@@ -93,7 +98,7 @@ export function StatementScreen() {
             </div>
           );
         })}
-      </section>
+      </section>}
       {lines && lines.length ? <button type="button" className="btn btn-sec no-print" onClick={() => window.print()}>{t.rpPrint}</button> : null}
       <p className="muted small rp-foot">{t.rpFooter}</p>
     </main>
