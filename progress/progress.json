@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-17T13:00:00-07:00",
+  "updated": "2026-12-21T16:55:49-07:00",
   "steps": [
     {
       "n": 1,
@@ -214,8 +214,8 @@
       "n": 30,
       "phase": "Test and launch",
       "title": "Testing on Android and iPhone, slow networks too",
-      "status": "next",
-      "note": "Starts this weekend (Saturday 19 December). Final phone testing on Saturday 26 December."
+      "status": "progress",
+      "note": "First round done on simulated iPhones and Androids, including slow networks. Final testing on real phones on Saturday 26 December."
     },
     {
       "n": 31,
@@ -251,6 +251,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-21T16:55:49-07:00",
+      "at": "2026-12-21T16:55:49-07:00",
+      "by": "Gabby",
+      "title": "Congratulations! First round of phone testing is done",
+      "body": "MyChamaa has been through its first full round of phone testing, and it's looking good. We checked it on six simulated iPhone and Android screen sizes, in all four languages, and on connections from fast 4G down to very weak signal. Every screen fits, and the app now copes better when the signal drops. Next is the final check on real phones on Saturday 26 December."
+    },
     {
       "id": "2026-12-17T13:00:00-07:00",
       "at": "2026-12-17T13:00:00-07:00",
