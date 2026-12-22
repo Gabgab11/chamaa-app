@@ -3,7 +3,7 @@ import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { TopBar } from '../../components/TopBar';
 import { LoadFailed } from '../../components/LoadFailed';
-import { parseStatement, type StatementLine } from '../../data/money';
+import { counts, parseStatement, type StatementLine } from '../../data/money';
 import { fill } from '../../lib/i18n';
 import { useMoney } from '../dashboard/money';
 import { useMyChamas } from '../chamas/useMyChamas';
@@ -52,7 +52,7 @@ export function StatementScreen() {
   const totals = useMemo(() => {
     const out: Record<string, { in: number; out: number }> = {};
     for (const l of lines ?? []) {
-      if (l.status === 'reversed') continue;
+      if (!counts(l)) continue;
       const x = (out[l.currency] ??= { in: 0, out: 0 });
       x[l.direction] += l.amount;
     }

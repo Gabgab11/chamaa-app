@@ -35,7 +35,7 @@ export function createGuestBackend(): Backend {
     async inviteContact() { return needsAccount(); },
     async invites() { return ok([]); },
     async rpc(fn) {
-      if (fn === 'my_goals' || fn === 'my_streaks' || fn === 'my_dues' || fn === 'my_support_requests' || fn === 'my_payout_accounts') return ok([]);
+      if (fn === 'my_goals' || fn === 'my_statement' || fn === 'my_streaks' || fn === 'my_dues' || fn === 'my_support_requests' || fn === 'my_payout_accounts') return ok([]);
       return needsAccount();
     },
     async api() { return needsAccount(); },

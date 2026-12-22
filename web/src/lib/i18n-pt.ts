@@ -20,7 +20,7 @@ export const pt: Partial<Strings> = {
   eLogin: 'Indique o e-mail e a palavra-passe.', eCreds: 'Este e-mail e palavra-passe não coincidem.', eExists: 'Já existe uma conta com este e-mail. Entre em vez disso.',
   eUnverified: 'Verifique primeiro o seu e-mail. Podemos reenviar a ligação.',
   showPw: 'Mostrar palavra-passe', hidePw: 'Ocultar palavra-passe', search: 'Pesquisar país', pickCountry: 'Escolher país',
-  hi: 'Olá,', avail: 'Saldo disponível', hideBal: 'Ocultar saldo', showBal: 'Mostrar saldo',
+  hi: 'Olá,', avail: 'Total poupado', hideBal: 'Ocultar saldo', showBal: 'Mostrar saldo',
   loc: 'Valores em {cur} porque está em {country}. Toque na moeda para a mudar.',
   locPick: 'Valores em {cur}. Escolheu {country}.', curT: 'Mostrar valores em',
   qa: ['Pagar', 'Metas', 'Convidar', 'Extrato'], nav: ['Início', 'Chamas', 'Metas', 'Eu'],

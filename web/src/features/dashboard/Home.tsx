@@ -10,6 +10,7 @@ import { fill } from '../../lib/i18n';
 import { BalanceCard } from './BalanceCard';
 import { StreaksCard } from '../standing/Standing';
 import { useMoney } from './money';
+import { useSaved } from './useSaved';
 import { Notifications } from './Notifications';
 import { useKyc } from '../kyc/useKyc';
 import { ChamaItem } from '../chamas/Chamas';
@@ -47,14 +48,15 @@ export function Home() {
     return () => window.removeEventListener('mc-open-bell', open);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const { balance, weekIn } = useMemo(() => {
-    if (!d) return { balance: 0, weekIn: 0 };
+  // Total saved = paid in minus received, in the member's display currency.
+  const { lines: savedLines, reload: reloadSaved } = useSaved();
+  const { saved, weekIn } = useMemo(() => {
+    if (!savedLines) return { saved: null, weekIn: 0 };
     const now = Date.now();
-    const inn = d.payments.filter((p) => p.mine).reduce((a, p) => a + m.toDisplay(p.amount, p.currency), 0);
-    const out = d.payouts.filter((p) => p.mine).reduce((a, p) => a + m.toDisplay(p.amount, p.currency), 0);
-    const wk = d.payments.filter((p) => p.mine && now - p.at < WEEK).reduce((a, p) => a + m.toDisplay(p.amount, p.currency), 0);
-    return { balance: Math.max(0, inn - out), weekIn: wk };
-  }, [d, m]);
+    const sum = (ls: typeof savedLines) => ls.reduce((a, l) => a + m.toDisplay(l.amount, l.currency), 0);
+    const paid = savedLines.filter((l) => l.direction === 'in');
+    return { saved: Math.max(0, sum(paid) - sum(savedLines.filter((l) => l.direction === 'out'))), weekIn: sum(paid.filter((l) => now - l.at < WEEK)) };
+  }, [savedLines, m]);
 
   if (!user) return null;
   const unread = d ? d.notices.filter((n) => !n.read).length : 0;
@@ -76,7 +78,7 @@ export function Home() {
         </button>
       </header>
 
-      <BalanceCard balance={balance} weekIn={weekIn} chamaCount={myChamas === null && !d?.chamas.length ? null : Math.max(d?.chamas.length ?? 0, (myChamas ?? []).filter((c) => c.state !== 'invited').length)} onCurrency={() => setCurOpen(true)} />
+      <BalanceCard balance={saved} weekIn={weekIn} chamaCount={myChamas === null && !d?.chamas.length ? null : Math.max(d?.chamas.length ?? 0, (myChamas ?? []).filter((c) => c.state !== 'invited').length)} onCurrency={() => setCurOpen(true)} />
       <p className="locnote">{fill(pickedCountry ? t.locPick : t.loc, { cur: c[3], country: c[1] })}</p>
 
       {kyc.status && kyc.status !== 'verified' ? (
@@ -103,7 +105,7 @@ export function Home() {
           <PhoneNudge hasChama />
         </>
       ) : myChamas === null && chamasFailed ? (
-        <LoadFailed onRetry={() => { void reloadChamas(); void reloadGoals(); void kyc.refresh(); app.reloadDashboard(); }} />
+        <LoadFailed onRetry={() => { void reloadChamas(); void reloadGoals(); void reloadSaved(); void kyc.refresh(); app.reloadDashboard(); }} />
       ) : myChamas === null && (!d || d.chamas.length === 0) ? null : (!d || d.chamas.length === 0) ? (
         <section className="card">
           <h2 className="card-t">{t.noChT}</h2>

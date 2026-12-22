@@ -238,6 +238,9 @@ export interface StatementLine {
   at: number; chamaId: string; chamaName: string; currency: string; kind: 'payment' | 'payout' | 'penalty' | 'goal';
   itemId: string; amount: Minor; direction: 'in' | 'out'; who: string; reference: string; status: string; turn: number | null; method: string;
 }
+/** Does this line count in totals? Undone payments don't, and a payout counts once the receiver has confirmed it. */
+export const counts = (l: StatementLine): boolean =>
+  l.kind === 'payout' ? l.status === 'successful' : l.status !== 'reversed';
 export const parseStatement = (v: unknown): StatementLine[] => rows(v).map((r) => ({
   at: time(r.at) ?? 0, chamaId: str(r.chama_id), chamaName: str(r.chama_name), currency: str(r.currency),
   kind: str(r.kind) as StatementLine['kind'], itemId: str(r.item_id), amount: num(r.amount_minor), direction: str(r.direction) === 'out' ? 'out' : 'in',
