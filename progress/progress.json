@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-21T16:55:49-07:00",
+  "updated": "2026-12-21T19:44:37-07:00",
   "steps": [
     {
       "n": 1,
@@ -251,6 +251,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-21T19:44:37-07:00",
+      "at": "2026-12-21T19:44:37-07:00",
+      "by": "Gabby",
+      "title": "Home now shows your total saved",
+      "body": "The Home screen now shows Total saved: what you've paid into your chamas minus what you've received, straight from the records. We also made saving safer on a weak signal: if the connection drops while you create a chama or a goal, or add money to a goal, and you tap again, it's saved only once."
+    },
     {
       "id": "2026-12-21T16:55:49-07:00",
       "at": "2026-12-21T16:55:49-07:00",
