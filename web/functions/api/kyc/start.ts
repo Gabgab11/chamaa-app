@@ -10,6 +10,10 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (!row) return json({ error: 'no_profile' }, 404);
   if (row.status === 'verified' || row.status === 'in_review') return json({ status: row.status });
 
+  // Every finished check costs money: only chama members, and only 3 declined tries (migration 023).
+  const gate = await rpc(env, 'kyc_can_start', { p_user: me.id });
+  if (gate !== 'ok') return json({ error: gate }, 403);
+
   // Didit returns the member's unfinished session again for the same vendor_data, so retries don't pile up.
   const r = await fetch(`${DIDIT_API}/v3/session/`, {
     method: 'POST',
@@ -18,7 +22,11 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   });
   if (r.status === 429) return json({ error: 'rate_limited' }, 429);
   if (!r.ok) {
-    console.log('didit session create failed', r.status);
+    // 403 (or an insufficient_credits body) = the prepaid ID-check credit has run out.
+    const why = (await r.text().catch(() => '')).slice(0, 300);
+    const paused = /credit/i.test(why);
+    console.error(paused ? 'ID CHECKS PAUSED: Didit credit has run out, top up' : 'didit session create failed', r.status);
+    if (paused) return json({ error: 'paused' }, 503);
     return json({ error: 'provider_error' }, 502);
   }
   const s = (await r.json()) as { session_id?: string; url?: string };

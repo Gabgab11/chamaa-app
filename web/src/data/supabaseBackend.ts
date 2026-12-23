@@ -359,6 +359,7 @@ export function createSupabaseBackend(): Backend {
       try {
         const r = await timed('/api/kyc/start', { method: 'POST', headers: { authorization: `Bearer ${s.access_token}` } }, 30_000);
         const b = r.body;
+        if (b.error === 'join_first' || b.error === 'no_tries' || b.error === 'paused') return fail(b.error);
         if (r.status === 503) return fail('not_ready');
         if (r.status === 429) return fail('rate_limited');
         if (!r.ok) return fail('unknown');

@@ -46,6 +46,7 @@ export const pt: Partial<Strings> = {
   kycNo: 'Não foi possível verificá-lo', kycNoS: 'Tente de novo com uma foto nítida de um documento válido, com boa luz.',
   kycBanner: 'Verifique a sua identidade para pagar e receber.', kycNeeded: 'Verifique primeiro a sua identidade.',
   kycNotReady: 'A verificação de identidade está a ser ativada. Tente de novo em breve.', kycErr: 'Não foi possível iniciar a verificação. Tente de novo.',
+  kycNoTries: "Já usou as 3 tentativas. Contacte o apoio e ajudamos na verificação.", kycHelp: "Contactar o apoio", kycJoinFirst: "Primeiro entre numa chama ou crie uma. Esta verificação só é precisa antes de pagar ou receber.", kycGoChamas: "Ver as minhas chamas", kycLeft: "Tem {n} tentativas restantes.", kycLeft1: "Tem 1 tentativa restante. Use uma foto nítida de um documento válido, com boa luz.", kycPaused: "As verificações de identidade estão em pausa por pouco tempo. Tente mais tarde.",
   kycTest: 'Modo de teste: não é preciso documento real e nada é cobrado.',
   npT: 'Escolha uma nova palavra-passe', npS: 'Indique uma nova palavra-passe para a sua conta.', npBtn: 'Guardar', npDone: 'Palavra-passe atualizada.',
   linkBad: 'Esta ligação expirou ou já foi usada. Peça uma nova.', emailOk: 'E-mail confirmado. Bem-vindo!', emailOkLogin: 'E-mail confirmado. Entre para continuar.', npFor: 'Para a conta', npNotMe: 'Não é a sua conta? Cancelar',

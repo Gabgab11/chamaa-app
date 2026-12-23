@@ -59,7 +59,7 @@ export async function kycRow(env: Env, userId: string): Promise<{ status: Status
   return rows[0] ?? null;
 }
 
-export async function rpc(env: Env, fn: 'kyc_record_session' | 'kyc_apply_event', args: Record<string, unknown>): Promise<string> {
+export async function rpc(env: Env, fn: 'kyc_record_session' | 'kyc_apply_event' | 'kyc_can_start', args: Record<string, unknown>): Promise<string> {
   const r = await fetch(`${sbUrl(env)}/rest/v1/rpc/${fn}`, { method: 'POST', headers: serverHeaders(env), body: JSON.stringify(args) });
   if (!r.ok) throw new Error(`${fn} ${r.status}`);
   return String(await r.json());
