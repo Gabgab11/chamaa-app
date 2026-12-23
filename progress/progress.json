@@ -1,7 +1,7 @@
 {
   "project": "MyChamaa",
   "launch": "2027-01-08",
-  "updated": "2026-12-21T19:44:37-07:00",
+  "updated": "2026-12-23T09:43:25-07:00",
   "steps": [
     {
       "n": 1,
@@ -251,6 +251,13 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-23T09:43:25-07:00",
+      "at": "2026-12-23T09:43:25-07:00",
+      "by": "John",
+      "title": "Smarter identity checks",
+      "body": "Identity checks now start only once someone has joined a chama, so they're used where they matter. If a check doesn't pass, members see how many tries they have left, and after three they're guided straight to support. This keeps running costs low as MyChamaa grows."
+    },
     {
       "id": "2026-12-21T19:44:37-07:00",
       "at": "2026-12-21T19:44:37-07:00",
