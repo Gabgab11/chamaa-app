@@ -1,6 +1,6 @@
 // GET /api/kyc/status: the signed-in member's identity state. If a check is still open, ask Didit
 // for the latest decision (in case a webhook was missed) and record it through the same safe path.
-import { DIDIT_API, configured, json, kycRow, memberFrom, rpc, STATUSES, type Env } from '../../../functions-lib/kyc';
+import { DIDIT_API, configured, isLive, json, kycRow, memberFrom, rpc, STATUSES, type Env } from '../../../functions-lib/kyc';
 
 export const onRequestGet = async ({ request, env }: { request: Request; env: Env }): Promise<Response> => {
   if (!env.SUPABASE_SECRET_KEY) return json({ error: 'not_configured' }, 503);
@@ -28,5 +28,5 @@ export const onRequestGet = async ({ request, env }: { request: Request; env: En
       console.log('decision check failed', String(e));
     }
   }
-  return json({ status: (STATUSES as readonly string[]).includes(row.status) ? row.status : 'none' });
+  return json({ status: (STATUSES as readonly string[]).includes(row.status) ? row.status : 'none', test: !isLive(env) });
 };

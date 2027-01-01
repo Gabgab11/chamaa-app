@@ -68,7 +68,7 @@ export function Verify() {
             ) : null}
           </section>
           <p className="muted small note">{t.kycPrivacy}</p>
-          <p className="muted small note">{t.kycTest}</p>
+          {backend.kycIsTest?.() ? <p className="muted small note">{t.kycTest}</p> : null}
         </>
       )}
     </main>

@@ -1,5 +1,5 @@
 // POST /api/kyc/start: create (or reuse) a Didit session for the signed-in member and return its link.
-import { DEFAULT_WORKFLOW_ID, DIDIT_API, callbackFor, configured, json, kycRow, memberFrom, rpc, type Env } from '../../../functions-lib/kyc';
+import { DIDIT_API, callbackFor, configured, json, kycRow, memberFrom, rpc, workflowFor, type Env } from '../../../functions-lib/kyc';
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }): Promise<Response> => {
   if (!configured(env)) return json({ error: 'not_configured' }, 503);
@@ -18,7 +18,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const r = await fetch(`${DIDIT_API}/v3/session/`, {
     method: 'POST',
     headers: { 'x-api-key': env.DIDIT_API_KEY!, 'content-type': 'application/json' },
-    body: JSON.stringify({ workflow_id: env.DIDIT_WORKFLOW_ID || DEFAULT_WORKFLOW_ID, vendor_data: me.id, callback: callbackFor(request) }),
+    body: JSON.stringify({ workflow_id: workflowFor(env), vendor_data: me.id, callback: callbackFor(request) }),
   });
   if (r.status === 429) return json({ error: 'rate_limited' }, 429);
   if (!r.ok) {

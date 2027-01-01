@@ -84,6 +84,7 @@ function saveSession(b: Json): Session | null {
 }
 
 let refreshing: Promise<Session | null> | null = null;
+let kycTest = false; // set from the server's answer
 
 /** A valid session, refreshed when it is about to expire. */
 async function session(): Promise<Session | null> {
@@ -341,6 +342,7 @@ export function createSupabaseBackend(): Backend {
       try {
         const r = await timed('/api/kyc/status', { headers: { authorization: `Bearer ${s.access_token}` } }, 8000);
         const st = String(r.body.status || '');
+        if (r.ok) kycTest = r.body.test === true;
         if (r.ok && ['none', 'pending', 'in_review', 'verified', 'rejected'].includes(st)) return seen(st as KycStatus);
       } catch { /* fall through to the stored row */ }
       try {
@@ -352,6 +354,8 @@ export function createSupabaseBackend(): Backend {
         return last;
       }
     },
+
+    kycIsTest: () => kycTest,
 
     async startKyc() {
       const s = await session();

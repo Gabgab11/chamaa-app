@@ -23,6 +23,8 @@ export interface Backend {
   markNoticesRead(userId: string): Promise<void>;
   /** Signed-in member's identity check state; null when the server couldn't be reached. */
   kycStatus(): Promise<KycStatus | null>;
+  /** True while the server says identity checks run in the provider's test mode. */
+  kycIsTest?(): boolean;
   /** Ask the server for a verification link (or the current state if no link is needed). */
   startKyc(): Promise<Result<{ status: KycStatus; url?: string }>>;
   /** After a password-reset link: set the new password. */

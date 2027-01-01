@@ -12,6 +12,10 @@ export interface Env {
 
 export const DEFAULT_SUPABASE_URL = 'https://yrbeylwuppcybklsrftx.supabase.co';
 export const DEFAULT_WORKFLOW_ID = '169a1a19-b42f-4baa-8680-ac97640339a4'; // "Basic KYC" (sandbox)
+export const LIVE_WORKFLOW_ID = 'd1fdd193-9afe-4753-b9d3-47438ca8a255';    // "Basic KYC" (live, $0.33 a check)
+/** Didit's live keys start with sk_live_. The key alone decides whether checks are real or test ones. */
+export const isLive = (env: Env): boolean => (env.DIDIT_API_KEY || '').trim().startsWith('sk_live_');
+export const workflowFor = (env: Env): string => env.DIDIT_WORKFLOW_ID || (isLive(env) ? LIVE_WORKFLOW_ID : DEFAULT_WORKFLOW_ID);
 export const DIDIT_API = 'https://verification.didit.me';
 
 /** Only these places may receive members back after a check. */
