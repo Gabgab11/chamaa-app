@@ -43,7 +43,7 @@ async function start() {
   const hash = location.hash.slice(1);
   const initial: Route = doc === 'terms' || doc === 'privacy' ? doc : user
     ? link === 'recovery' ? 'newpw' : fromKyc ? 'verify' : fromPay || hash === 'pay' ? 'pay' : joinMatch ? 'chamas' : 'home'
-    : hash === 'signup' || hash === 'login' ? hash : link ? 'login' : joinMatch ? 'signup' : 'welcome';
+    : hash === 'signup' || hash === 'login' ? hash : link ? 'login' : joinMatch ? (q.get('in') === '1' ? 'login' : 'signup') : 'welcome';
   const t = strings(isLang(lv) ? lv : 'en');
   const toast = link === 'error' ? t.linkBad : link === 'confirmed' ? (user ? t.emailOk : t.emailOkLogin) : '';
   createRoot(document.getElementById('root')!).render(

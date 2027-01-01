@@ -1,5 +1,5 @@
 import type { MoneyFn } from './money';
-import type { AuthError, ChamaPreview, Dashboard, DecideResult, InviteResult, InviteRow, JoinResult, KycStatus, MyChama, NewChama, Profile, RosterMember, SignUpInput } from './types';
+import type { AuthError, ChamaPreview, Dashboard, DecideResult, InviteResult, InviteRow, ResendResult, JoinResult, KycStatus, MyChama, NewChama, Profile, RosterMember, SignUpInput } from './types';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: AuthError };
 
@@ -40,6 +40,8 @@ export interface Backend {
   decideJoin(chamaId: string, userId: string, accept: boolean): Promise<Result<DecideResult>>;
   roster(chamaId: string): Promise<Result<RosterMember[]>>;
   inviteContact(chamaId: string, contact: string): Promise<Result<InviteResult>>;
+  /** Email an invitation again (at most once a day per person). Only the live app sends emails. */
+  resendInvite?(inviteId: string): Promise<Result<ResendResult>>;
   invites(chamaId: string): Promise<Result<InviteRow[]>>;
 
   // ---------- money (steps 17-22): database functions, checked on the server ----------

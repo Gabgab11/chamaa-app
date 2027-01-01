@@ -141,5 +141,7 @@ export interface InviteRow {
 }
 
 export type JoinResult = 'requested' | 'already_requested' | 'already_member' | 'not_found' | 'full';
+/** What happened when an invitation email was sent again. */
+export type ResendResult = 'sent' | 'recent' | 'answered' | 'not_sent' | 'not_found';
 export type InviteResult = 'invited' | 'already_invited' | 'bad_contact' | 'too_many';
 export type DecideResult = 'accepted' | 'declined' | 'not_pending';

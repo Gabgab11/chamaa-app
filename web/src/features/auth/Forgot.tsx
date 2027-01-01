@@ -8,11 +8,11 @@ import { TopBar } from '../../components/TopBar';
 import { emailOk } from '../../lib/validate';
 import { Captcha } from '../../lib/captcha';
 
-export function Forgot() {
+export function Forgot({ prefillEmail = '' }: { prefillEmail?: string }) {
   const { t, backend, setUser, toast } = useApp();
   const [pw, setPw] = useState('');
   const nav = useNav();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(prefillEmail);
   const [err, setErr] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);

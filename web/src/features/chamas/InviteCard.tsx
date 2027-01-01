@@ -37,7 +37,17 @@ export function InviteCard({ chama }: { chama: MyChama }) {
     if (r.value === 'already_invited') return setErr(t.invDup);
     if (r.value === 'too_many') return setErr(t.invMany);
     setWho(''); setErr('');
-    toast(fill(t.invAdded, { who: v }));
+    toast(fill(v.includes('@') && backend.resendInvite ? t.invEmailed : t.invAdded, { who: v }));
+    void load();
+  }
+
+  async function again(r: InviteRow) {
+    if (!backend.resendInvite || busy) return;
+    setBusy(true);
+    const x = await backend.resendInvite(r.id);
+    setBusy(false);
+    if (!x.ok) return toast(x.error === 'network' ? t.eNet : t.retry);
+    toast(fill(x.value === 'sent' ? t.invAgainOk : x.value === 'recent' ? t.invAgainWait : x.value === 'answered' ? t.invAgainDone : t.invAgainNo, { who: r.contact }));
     void load();
   }
 
@@ -72,16 +82,16 @@ export function InviteCard({ chama }: { chama: MyChama }) {
           <input id="inv-to" value={who} onChange={(e) => { setWho(e.target.value); setErr(''); }} autoComplete="off" placeholder="friend@example.com" />
           <button type="submit" className="btn-sm pri" disabled={busy}>{t.addBtn}</button>
         </div>
-        {err ? <p className="err" role="alert">{err}</p> : <p className="hint">{t.invNote}</p>}
+        {err ? <p className="err" role="alert">{err}</p> : <p className="hint">{backend.resendInvite ? t.invMailNote : t.invNote}</p>}
       </form>
       <div className="sec"><span>{t.invited}</span><span className="muted small">{rows.length || ''}</span></div>
       <section className="card list">
         {rows.length ? rows.map((r) => (
           <div className="mrow" key={r.id}>
             <div className="av sm2" aria-hidden="true">{initialsOf(r.contact.replace(/@.*/, ''))}</div>
-            <div className="grow wrap">{r.contact}</div>
+            <div className="grow wrap">{r.contact}<div className="inv-st"><span className={`pill ${r.accepted ? 'ok' : 'pend'}`}>{r.accepted ? t.invJoined : t.invPending}</span></div></div>
             {!r.accepted && waTo(r.contact) ? <a className="btn-sm ghost wa-to" href={waTo(r.contact)!} target="_blank" rel="noopener noreferrer" aria-label={`${t.waSend}: ${r.contact}`}>WhatsApp</a> : null}
-            <span className={`pill ${r.accepted ? 'ok' : 'pend'}`}>{r.accepted ? t.invJoined : t.invPending}</span>
+            {!r.accepted && r.contact.includes('@') && backend.resendInvite ? <button type="button" className="btn-sm pri inv-again" disabled={busy} onClick={() => void again(r)} aria-label={`${t.invAgain}: ${r.contact}`}>{t.invAgain}</button> : null}
           </div>
         )) : <p className="muted small" style={{ margin: 0 }}>{t.invNone}</p>}
       </section>

@@ -30,6 +30,15 @@ const PENDING_JOIN = 'mc-join';
 export function savePendingJoin(code: string) {
   try { localStorage.setItem(PENDING_JOIN, JSON.stringify({ code, at: Date.now() })); } catch { /* ignore */ }
 }
+/** True while an invite is waiting for the person to sign in (doesn't use it up). */
+export function hasPendingJoin(): boolean {
+  try {
+    const v = JSON.parse(localStorage.getItem(PENDING_JOIN) || 'null') as { code?: string; at?: number } | null;
+    return !!v?.code && !!v.at && Date.now() - v.at < 7 * 864e5;
+  } catch {
+    return false;
+  }
+}
 export function takePendingJoin(): string | null {
   try {
     const raw = localStorage.getItem(PENDING_JOIN);

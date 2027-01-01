@@ -3,7 +3,7 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, appOrigin } from '../config';
 import { read, remove, write } from '../lib/storage';
 import { newKey } from './money';
 import type { Backend, Result } from './backend';
-import type { AuthError, ChamaPreview, Dashboard, DecideResult, Frequency, Approval, InviteResult, InviteRow, JoinResult, KycStatus, MemberRole, MemberState, MyChama, Notice, Profile, RosterMember, SignUpInput } from './types';
+import type { AuthError, ChamaPreview, Dashboard, DecideResult, Frequency, Approval, InviteResult, InviteRow, JoinResult, KycStatus, MemberRole, MemberState, MyChama, Notice, Profile, ResendResult, RosterMember, SignUpInput } from './types';
 
 // Talks to Supabase Auth and the database over HTTPS with the publishable key.
 // Every read goes through row-level security, so a member only ever gets their own rows.
@@ -238,8 +238,13 @@ export function createSupabaseBackend(): Backend {
             data: { first_name: input.firstName.trim(), last_name: input.lastName.trim(), phone: input.phone, city: input.city.trim(), country: input.country },
           }),
         });
-        // Supabase answers the same way for new and existing emails, so addresses can't be probed.
-        if (r.status >= 200 && r.status < 300) return ok({ email });
+        // For an email that already has an account Supabase still answers "ok", but with no sign-in identity, and it
+        // sends no code. Say so, or the person waits for a code that never comes.
+        if (r.status >= 200 && r.status < 300) {
+          const b = (r.body ?? {}) as Json;
+          const made = ((b.user as Json | undefined) ?? b).identities;
+          return Array.isArray(made) && made.length === 0 ? fail('email_exists') : ok({ email });
+        }
         return fail(errorOf(r.status, r.body));
       } catch {
         return fail('network');
@@ -422,6 +427,11 @@ export function createSupabaseBackend(): Backend {
     async inviteContact(chamaId, contact) {
       const r = await rpc('invite_contact', { p_chama: chamaId, p_contact: contact });
       return r.ok ? ok(str(r.value) as InviteResult) : r;
+    },
+
+    async resendInvite(inviteId) {
+      const r = await rpc('resend_invite', { p_invite: inviteId });
+      return r.ok ? ok(str(r.value) as ResendResult) : r;
     },
 
     async invites(chamaId) {

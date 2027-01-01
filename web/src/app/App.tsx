@@ -98,9 +98,9 @@ export function App() {
   let screen;
   switch (r) {
     case 'welcome': screen = <Welcome onInvite={() => { setInvite(true); nav.go('signup'); }} />; break;
-    case 'signup': screen = <SignUp withInvite={invite} onDone={(e) => { setLoginEmail(e); setInvite(false); nav.go('login'); }} />; break;
+    case 'signup': screen = <SignUp withInvite={invite} onDone={(e) => { setLoginEmail(e); setInvite(false); nav.go('login'); }} onExists={(e, to) => { setLoginEmail(e); setInvite(false); nav.replace(to); }} />; break;
     case 'login': screen = <LogIn prefillEmail={loginEmail} />; break;
-    case 'forgot': screen = <Forgot />; break;
+    case 'forgot': screen = <Forgot prefillEmail={loginEmail} />; break;
     case 'home': screen = <Home />; break;
     case 'me': screen = <MeScreen />; break;
     case 'chamas': screen = <Chamas />; break;

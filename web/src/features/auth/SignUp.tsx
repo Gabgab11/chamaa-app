@@ -1,19 +1,20 @@
 import { TERMS_AGREED_AT_SIGNUP, TERMS_VERSION } from '../legal/Legal';
 import { writeString } from '../../lib/storage';
 import { useState, type FormEvent } from 'react';
-import { savePendingJoin } from '../chamas/useMyChamas';
+import { hasPendingJoin, savePendingJoin } from '../chamas/useMyChamas';
 import { useApp } from '../../app/app-state';
 import { useNav } from '../../app/nav';
 import { CountrySheet } from '../../components/CountrySheet';
 import { Field, FormError, PasswordField } from '../../components/Field';
 import { Icon } from '../../components/Icon';
 import { TopBar } from '../../components/TopBar';
+import { fill } from '../../lib/i18n';
 import { country } from '../../lib/countries';
 import { emailOk, nameOk, passwordOk, phoneDigits, phoneOk } from '../../lib/validate';
 import { CodeEntry } from './CodeEntry';
 import { Captcha } from '../../lib/captcha';
 
-export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (email: string) => void }) {
+export function SignUp({ withInvite, onDone, onExists }: { withInvite: boolean; onDone: (email: string) => void; /** They already have an account: go to log in (or reset the password) with this email. */ onExists: (email: string, to: 'login' | 'forgot') => void }) {
   const { t, backend, displayCountry, setUser } = useApp();
   const nav = useNav();
   const [f, setF] = useState({ first: '', last: '', email: '', phone: '', city: '', pw: '', invite: '', terms: false });
@@ -22,6 +23,8 @@ export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (e
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [exists, setExists] = useState('');
+  const [invited] = useState(hasPendingJoin);
   const set = (k: keyof typeof f) => (e: { target: { value: string; checked?: boolean; type?: string } }) => {
     setErr('');
     setF((s) => ({ ...s, [k]: e.target.type === 'checkbox' ? !!e.target.checked : e.target.value }));
@@ -45,7 +48,12 @@ export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (e
       city: f.city, country: cc, password: f.pw, inviteCode: f.invite.trim() || undefined,
     });
     setBusy(false);
-    if (!r.ok) return setErr(r.error === 'email_exists' ? t.eExists : r.error === 'captcha' ? t.eCaptcha : r.error === 'rate_limited' ? t.eRate : r.error === 'weak_password' ? t.ePw : r.error === 'network' ? t.eNet : t.eCreds);
+    if (!r.ok && r.error === 'email_exists') {
+      if (f.invite.trim()) savePendingJoin(f.invite.trim()); // the invite waits while they log in
+      window.scrollTo(0, 0);
+      return setExists(f.email.trim().toLowerCase());
+    }
+    if (!r.ok) return setErr( r.error === 'captcha' ? t.eCaptcha : r.error === 'rate_limited' ? t.eRate : r.error === 'weak_password' ? t.ePw : r.error === 'network' ? t.eNet : t.eCreds);
     // A chama code typed at sign-up is offered as a join request once they log in.
     if (f.invite.trim()) savePendingJoin(f.invite.trim());
     writeString(TERMS_AGREED_AT_SIGNUP, TERMS_VERSION);
@@ -70,11 +78,32 @@ export function SignUp({ withInvite, onDone }: { withInvite: boolean; onDone: (e
     );
   }
 
+  if (exists) {
+    return (
+      <main className="screen">
+        <TopBar onBack={() => setExists('')} />
+        <h1 className="disp h1">{t.exT}</h1>
+        <p className="muted lead" role="alert">{fill(t.exS, { e: exists })}</p>
+        {invited || f.invite.trim() ? <section className="card"><p className="small" style={{ margin: 0 }}>{t.exInv}</p></section> : null}
+        <button type="button" className="btn btn-pri" onClick={() => onExists(exists, 'login')}>{t.login}</button>
+        <button type="button" className="btn btn-sec" onClick={() => onExists(exists, 'forgot')}>{t.forgot}</button>
+        <p className="center"><button type="button" className="link inline" onClick={() => setExists('')}>{t.exOther}</button></p>
+      </main>
+    );
+  }
+
   return (
     <main className="screen">
       <TopBar />
       <h1 className="disp h1">{t.suT}</h1>
       <p className="muted lead">{t.suS}</p>
+      {invited ? (
+        <section className="card">
+          <b>{t.exHereT}</b>
+          <p className="muted small">{t.exHereS}</p>
+          <button type="button" className="btn btn-sec sm" onClick={() => nav.go('login')}>{t.login}</button>
+        </section>
+      ) : null}
       <form noValidate onSubmit={submit}>
         <div className="two">
           <Field label={t.first} name="first" autoComplete="given-name" value={f.first} onChange={set('first')} maxLength={60} />

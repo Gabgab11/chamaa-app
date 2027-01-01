@@ -134,5 +134,18 @@ export const enMore = {
   ccCancel: "Cancel",
   ccDeleted: "“{n}” was deleted.",
   ccClosed: "“{n}” was closed. Its records are kept.",
+  invEmailed: "Invitation emailed to {who}.",
+  invAgain: "Send again",
+  invAgainOk: "Invitation emailed to {who}.",
+  invAgainWait: "{who} was emailed in the last 24 hours. Ask them to check spam, or share the link.",
+  invAgainDone: "This invitation is already answered.",
+  invAgainNo: "We couldn't email {who} now. Share the link with them instead.",
+  invMailNote: "We email the invitation for you. For a phone number, share the link on WhatsApp or SMS.",
+  exT: "Oops, you already have an account",
+  exS: "There's already a MyChamaa account with {e}. Log in to continue.",
+  exInv: "Your invitation is saved. It opens as soon as you log in.",
+  exOther: "Use a different email",
+  exHereT: "You've been invited to a chama",
+  exHereS: "Already have an account? Log in and the invitation opens by itself.",
 };
 export type MoreStrings = typeof enMore;
