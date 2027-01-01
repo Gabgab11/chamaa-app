@@ -11,6 +11,13 @@ export function InviteCard({ chama }: { chama: MyChama }) {
   const [who, setWho] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  // Whether the server can email invitations: asked with an id that can't exist, so nothing is sent.
+  const [mails, setMails] = useState(false);
+  useEffect(() => {
+    let on = true;
+    void backend.resendInvite?.('00000000-0000-0000-0000-000000000000').then((r) => { if (on) setMails(r.ok); });
+    return () => { on = false; };
+  }, [backend]);
   const code = chama.code || '';
   const link = joinLink(code);
 
@@ -37,8 +44,13 @@ export function InviteCard({ chama }: { chama: MyChama }) {
     if (r.value === 'already_invited') return setErr(t.invDup);
     if (r.value === 'too_many') return setErr(t.invMany);
     setWho(''); setErr('');
-    toast(fill(v.includes('@') && backend.resendInvite ? t.invEmailed : t.invAdded, { who: v }));
-    void load();
+    if (!v.includes('@') || !mails || !backend.resendInvite) { toast(fill(t.invAdded, { who: v })); return void load(); }
+    // Only say it was emailed if it was: 'recent' means a message to them is on its way.
+    const list = await backend.invites(chama.id);
+    if (list.ok) setRows(list.value);
+    const row = list.ok ? list.value.find((x) => x.contact.toLowerCase() === v.toLowerCase()) : undefined;
+    const sent = row ? await backend.resendInvite(row.id) : null;
+    toast(fill(sent?.ok && (sent.value === 'recent' || sent.value === 'sent') ? t.invEmailed : t.invAdded, { who: v }));
   }
 
   async function again(r: InviteRow) {
@@ -82,7 +94,7 @@ export function InviteCard({ chama }: { chama: MyChama }) {
           <input id="inv-to" value={who} onChange={(e) => { setWho(e.target.value); setErr(''); }} autoComplete="off" placeholder="friend@example.com" />
           <button type="submit" className="btn-sm pri" disabled={busy}>{t.addBtn}</button>
         </div>
-        {err ? <p className="err" role="alert">{err}</p> : <p className="hint">{backend.resendInvite ? t.invMailNote : t.invNote}</p>}
+        {err ? <p className="err" role="alert">{err}</p> : <p className="hint">{mails ? t.invMailNote : t.invNote}</p>}
       </form>
       <div className="sec"><span>{t.invited}</span><span className="muted small">{rows.length || ''}</span></div>
       <section className="card list">
@@ -91,7 +103,7 @@ export function InviteCard({ chama }: { chama: MyChama }) {
             <div className="av sm2" aria-hidden="true">{initialsOf(r.contact.replace(/@.*/, ''))}</div>
             <div className="grow wrap">{r.contact}<div className="inv-st"><span className={`pill ${r.accepted ? 'ok' : 'pend'}`}>{r.accepted ? t.invJoined : t.invPending}</span></div></div>
             {!r.accepted && waTo(r.contact) ? <a className="btn-sm ghost wa-to" href={waTo(r.contact)!} target="_blank" rel="noopener noreferrer" aria-label={`${t.waSend}: ${r.contact}`}>WhatsApp</a> : null}
-            {!r.accepted && r.contact.includes('@') && backend.resendInvite ? <button type="button" className="btn-sm pri inv-again" disabled={busy} onClick={() => void again(r)} aria-label={`${t.invAgain}: ${r.contact}`}>{t.invAgain}</button> : null}
+            {!r.accepted && r.contact.includes('@') && mails ? <button type="button" className="btn-sm pri inv-again" disabled={busy} onClick={() => void again(r)} aria-label={`${t.invAgain}: ${r.contact}`}>{t.invAgain}</button> : null}
           </div>
         )) : <p className="muted small" style={{ margin: 0 }}>{t.invNone}</p>}
       </section>
